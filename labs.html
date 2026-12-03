@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find a Lab — SwasthyaSetu</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Page 2 Specific Styles: Quick-Tap Test Chips */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px 0;
+    }
+    .test-chip {
+      background: #eef3f8;
+      color: var(--navy);
+      border: 1.5px solid #cbd5e0;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .test-chip:hover {
+      border-color: var(--navy);
+    }
+    .test-chip.active-chip {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+    .lab-match-box {
+      background: var(--success-bg);
+      border: 2px solid var(--success);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .prep-alert {
+      background: #fff8f1;
+      border-left: 4px solid var(--orange);
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      margin: 10px 0;
+      color: #7b341e;
+    }
+        
+    .staff-corner {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 200;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+    }
+    .staff-corner:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. TOP UTILITY BAR -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <a href="tel:108" class="emergency-link">🚑 Emergency Ambulance: 108</a>
+      <div class="a11y-controls">
+        <span>Text Size:</span>
+        <button class="a11y-btn" onclick="changeFont(18)">+A</button>
+        <button class="a11y-btn" onclick="changeFont(16)">A</button>
+        <!-- Minimized Corner Staff Login Trigger -->
+        <button class="staff-corner" onclick="openStaffLogin()">🔒 Staff Login</button>
+        <button class="a11y-btn" onclick="changeFont(14)">-A</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. BRAND HEADER -->
+  <header class="site-header">
+    <div class="container brand-wrap">
+      <div class="brand-icon">S+</div>
+      <div>
+        <div class="brand-title">SwasthyaSetu</div>
+        <div class="brand-sub">Post-Visit Pathology & Diagnostic Lab Finder</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. NAVY NAVIGATION BAR -->
+  <nav class="main-nav">
+    <div class="container">
+      <ul class="nav-links">
+        <li><a href="index.html">Home (Find Doctor)</a></li>
+        <li><a href="queue.html">Waiting Line</a></li>
+        <li><a href="labs.html" class="active">Find a Lab</a></li>
+        <li><a href="camps.html">Free Health Camps</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 4. HERO SECTION -->
+  <section class="hero">
+    <div class="container">
+      <h1>Find Nearby Verified Pathology Labs</h1>
+      <p>Just walked out of a doctor's chamber? Tap the prescribed test below or type what's on your prescription (e.g., <em>"sugar"</em>, <em>"USG"</em>, <em>"TSH"</em>) to see prices, fasting rules, and 1-tap phone numbers.</p>
+    </div>
+  </section>
+
+  <!-- 5. PAGE 2 CORE FEATURE: LAB FINDER & ASSISTANT -->
+  <main class="container section">
+    <div class="card">
+      <div class="form-grid">
+        <div>
+          <label for="lab-location">Your Current Location / Chamber Area</label>
+          <select id="lab-location" onchange="updateLabView()">
+            <option value="Block Chowk">Block Chowk</option>
+            <option value="Rampur">Rampur</option>
+            <option value="Keshavpur">Keshavpur</option>
+            <option value="Station Para">Station Para</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="lab-query">Ask Lab Assistant (Type Test or Abbreviation)</label>
+          <input type="text" id="lab-query" placeholder="e.g., sugar, FBS, ECG, USG, thyroid..." oninput="handleSearchInput()" />
+        </div>
+      </div>
+
+      <label>Or Quick-Tap Common Prescribed Tests:</label>
+      <div class="chip-wrap" id="chip-container">
+        <button class="test-chip" onclick="selectChip('Blood Sugar', this)">Blood Sugar</button>
+        <button class="test-chip" onclick="selectChip('CBC (Blood Count)', this)">CBC (Blood Count)</button>
+        <button class="test-chip" onclick="selectChip('Thyroid (TSH)', this)">Thyroid (TSH)</button>
+        <button class="test-chip" onclick="selectChip('ECG', this)">ECG</button>
+        <button class="test-chip" onclick="selectChip('X-Ray', this)">X-Ray</button>
+        <button class="test-chip" onclick="selectChip('Ultrasound (USG)', this)">Ultrasound (USG)</button>
+        <button class="test-chip" onclick="selectChip('Urine Routine', this)">Urine Routine</button>
+        <button class="test-chip" onclick="clearSelection()" style="background:#fff5f5; color:#c53030; border-color:#feb2b2;">✕ Show All Labs</button>
+      </div>
+    </div>
+
+    <!-- LAB RESULTS -->
+    <h2 class="section-title" id="lab-heading">All Verified Labs Near Block Chowk</h2>
+    <div id="lab-results"></div>
+  </main>
+
+  <footer class="site-footer">
+    SwasthyaSetu • Rural Healthcare Navigation Prototype (SFIC 2026) • Call lab before traveling for fasting cutoffs
+  </footer>
+
+  <!-- Load Shared Data & Page 2 Logic -->
+  <script src="data.js"></script>
+  <script>
+    const STAFF_PIN = "1234";
+
+    function openStaffLogin() {
+      const pin = prompt("Compounder / Staff Access — Enter 4-digit PIN (Demo PIN: 1234):");
+      if (pin === null) return;
+      if (pin.trim() === STAFF_PIN) {
+        sessionStorage.setItem("swasthya_staff_auth", "true");
+        window.location.href = "register.html";
+      } else {
+        alert("Invalid staff PIN.");
+      }
+    }
+    let selectedTest = "";
+
+    function changeFont(size) {
+      document.documentElement.style.setProperty('--base-font', size + 'px');
+    }
+
+    // Handle Quick-Tap Chips
+    function selectChip(testName, btnElement) {
+      selectedTest = testName;
+      document.getElementById('lab-query').value = testName;
+
+      // Highlight active chip
+      document.querySelectorAll('.test-chip').forEach(b => b.classList.remove('active-chip'));
+      if (btnElement) btnElement.classList.add('active-chip');
+
+      updateLabView();
+    }
+
+    // Handle Chatbot / Text Input with Synonym Mapping
+    function handleSearchInput() {
+      const raw = document.getElementById('lab-query').value.trim().toLowerCase();
+      document.querySelectorAll('.test-chip').forEach(b => b.classList.remove('active-chip'));
+
+      if (!raw) {
+        selectedTest = "";
+        updateLabView();
+        return;
+      }
+
+      // Check if user typed a known synonym (e.g., "fbs", "usg", "sugar")
+      let matched = "";
+      for (const [key, standardName] of Object.entries(TEST_SYNONYMS)) {
+        if (raw.includes(key)) {
+          matched = standardName;
+          break;
+        }
+      }
+
+      selectedTest = matched || raw;
+      updateLabView();
+    }
+
+    function clearSelection() {
+      selectedTest = "";
+      document.getElementById('lab-query').value = "";
+      document.querySelectorAll('.test-chip').forEach(b => b.classList.remove('active-chip'));
+      updateLabView();
+    }
+
+    // Render Labs (Default = All sorted by distance; Filtered = Matching labs highlighted in green)
+    function updateLabView() {
+      const loc = document.getElementById('lab-location').value;
+      const heading = document.getElementById('lab-heading');
+      const container = document.getElementById('lab-results');
+
+      // Sort all labs by distance from chosen location
+      const sortedLabs = [...LABS].sort((a, b) => a.distances[loc] - b.distances[loc]);
+
+      // CASE 1: No test selected -> Show all nearby labs
+      if (!selectedTest) {
+        heading.innerText = `All Verified Labs Near ${loc}`;
+        container.innerHTML = sortedLabs.map(lab => {
+          const testList = Object.keys(lab.tests).join(" • ");
+          return `
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                <div>
+                  <span class="badge" style="margin-right:6px;">${lab.type}</span>
+                  <strong style="color:var(--navy); font-size:1.1rem;">${lab.name}</strong>
+                </div>
+                <span class="badge badge-live">${lab.distances[loc]} km away</span>
+              </div>
+              <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:6px;">📍 ${lab.address}</p>
+              <p style="font-size:0.9rem; margin-bottom:10px;">🕒 ${lab.timings}</p>
+              <p style="font-size:0.85rem; color:var(--navy); margin-bottom:12px;"><strong>Facilities:</strong> ${testList}</p>
+              <a href="tel:${lab.phone}" class="btn btn-outline">📞 Call Lab (${lab.phone})</a>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      // CASE 2: Specific test selected -> Filter matching labs & highlight in green
+      const matchingLabs = sortedLabs.filter(lab => lab.tests[selectedTest]);
+
+      if (matchingLabs.length === 0) {
+        heading.innerText = `No labs found for "${selectedTest}"`;
+        container.innerHTML = `
+          <div class="card">
+            <p>We couldn't find an exact match for <strong>"${selectedTest}"</strong>. Try tapping one of the quick test chips above (like <em>Blood Sugar</em>, <em>CBC</em>, or <em>Ultrasound</em>).</p>
+          </div>
+        `;
+        return;
+      }
+
+      heading.innerText = `Labs Offering "${selectedTest}" Near ${loc}`;
+      container.innerHTML = matchingLabs.map((lab, index) => {
+        const info = lab.tests[selectedTest];
+        const isClosest = index === 0;
+        const boxClass = isClosest ? "lab-match-box" : "card";
+        const topBadge = isClosest
+          ? `<span class="badge" style="background:#2f855a; color:#ffffff;">✅ CLOSEST MATCH</span>`
+          : `<span class="badge">${lab.type}</span>`;
+
+        return `
+          <div class="${boxClass}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <div>
+                ${topBadge}
+                <strong style="color:var(--navy); font-size:1.15rem; margin-left:6px;">${lab.name}</strong>
+              </div>
+              <span class="badge badge-live">${lab.distances[loc]} km away</span>
+            </div>
+
+            <p style="font-weight:600; margin-bottom:6px;">📍 ${lab.address}</p>
+            <p style="font-size:0.95rem; margin-bottom:6px;">
+              <strong>Test Price (${selectedTest}):</strong> <span style="color:#22543d; font-weight:800;">${info.price}</span> &nbsp;|&nbsp; 🕒 ${lab.timings}
+            </p>
+
+            <div class="prep-alert">
+              <strong>⚠️ Prep / Cutoff Rule:</strong> ${info.prep}
+            </div>
+
+            <a href="tel:${lab.phone}" class="btn btn-orange" style="margin-top:6px;">📞 1-Tap Call Lab (${lab.phone})</a>
+          </div>
+        `;
+      }).join('');
+    }
+n
+    // Load default list on open
+    window.onload = updateLabView;
+  </script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwasthyaSetu — Rural Healthcare Router</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .clinic-clickable {
+      cursor: pointer;
+    }
+    .clinic-clickable:hover {
+      border-color: var(--navy);
+    }
+    .staff-corner {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 200;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+    }
+    .staff-corner:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. TOP UTILITY BAR -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <a href="tel:108" class="emergency-link">🚑 Emergency Ambulance: 108</a>
+      <div class="a11y-controls">
+        <span>Text Size:</span>
+        <button class="a11y-btn" onclick="changeFont(18)">+A</button>
+        <button class="a11y-btn" onclick="changeFont(16)">A</button>
+        <button class="a11y-btn" onclick="changeFont(14)">-A</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. BRAND HEADER -->
+  <header class="site-header">
+    <div class="container brand-wrap">
+      <div class="brand-icon">S+</div>
+      <div>
+        <div class="brand-title">SwasthyaSetu</div>
+        <div class="brand-sub">Right Doctor • Right Time • Right Lab — One Single Trip</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. NAVY NAVIGATION BAR (Patient-Facing Links Only) -->
+  <nav class="main-nav">
+    <div class="container">
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home (Find Doctor)</a></li>
+        <li><a href="queue.html">Waiting Line</a></li>
+        <li><a href="labs.html">Find a Lab</a></li>
+        <li><a href="camps.html">Free Health Camps</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 4. CAMP ANNOUNCEMENT BAR -->
+  <div class="notice-bar">
+    <div class="container">
+      📢 Free Eye & Sugar Checkup Camp this Sunday (9 AM – 2 PM) at Block Panchayat Ground — <a href="camps.html" style="color:#9c4221; font-weight:700;">View Poster</a>
+    </div>
+  </div>
+
+  <!-- 5. HERO SECTION -->
+  <section class="hero">
+    <div class="container">
+      <h1>Find a Verified Doctor Without Wasting a Trip</h1>
+      <p>Browse active hospitals & clinics near your village below, tap any clinic to open its waiting line, or enter your symptom for a tailored recommendation.</p>
+      <div class="btn-row">
+        <a href="#router-form" class="btn btn-orange">Get Recommendation</a>
+        <a href="labs.html" class="btn btn-outline">Already Saw a Doctor? Find a Lab</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PRE-VISIT ROUTER + ACTIVE LIST -->
+  <main class="container section" id="router-form">
+    <h2 class="section-title">Step 1: Enter Patient Details (Optional for Browsing)</h2>
+
+    <div class="card">
+      <div class="form-grid">
+        <div>
+          <label for="village">Your Village / Address</label>
+          <select id="village" onchange="renderDefaultList()">
+            <option value="Rampur">Rampur</option>
+            <option value="Keshavpur">Keshavpur</option>
+            <option value="Block Chowk">Block Chowk</option>
+            <option value="Station Para">Station Para</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="symptom">Main Symptom / Need</label>
+          <select id="symptom">
+            <option value="">-- Select Symptom for Recommendation --</option>
+            <option value="Fever / Cold / Body Ache">Fever / Cold / Body Ache</option>
+            <option value="High BP / Diabetes Check">High BP / Diabetes Check</option>
+            <option value="Child Fever / Vaccination">Child Fever / Vaccination</option>
+            <option value="Stomach Pain / Acidity">Stomach Pain / Acidity</option>
+            <option value="Chest Pain / Breathing Trouble">⚠️ Chest Pain / Breathing Trouble</option>
+            <option value="Heavy Bleeding / Accident">⚠️ Heavy Bleeding / Accident</option>
+            <option value="Sudden Weakness / Stroke Signs">⚠️ Sudden Weakness / Stroke Signs</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="card">Health Card / Budget</label>
+          <select id="card">
+            <option value="Swasthya Sathi">Swasthya Sathi / Govt Free</option>
+            <option value="PM-JAY">Ayushman Bharat (PM-JAY)</option>
+            <option value="Cash">Private Chamber (Cash)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-orange btn-full" onclick="findDoctor()">Highlight Best Verified Match & Readiness Slip</button>
+
+      <div id="emergency-result" class="emergency-box hidden">
+        <h3>🚨 EMERGENCY DETECTED — DO NOT WAIT IN A CLINIC QUEUE</h3>
+        <p style="margin-bottom: 12px;">Your symptom needs immediate hospital care. Call an ambulance right now or go straight to the nearest 24×7 Emergency Ward.</p>
+        <a href="tel:108" class="btn btn-orange" style="background:#c53030;">📞 Call 108 Ambulance Now</a>
+      </div>
+    </div>
+
+    <div id="recommended-container" class="hidden"></div>
+
+    <h2 class="section-title" id="list-heading" style="margin-top: 24px;">Active Hospitals & Clinics Near You</h2>
+    <div id="active-list"></div>
+
+    <h2 class="section-title" style="margin-top: 36px;">SwasthyaSetu Services</h2>
+    <div class="component-grid">
+      <a href="index.html" class="comp-card active-card">
+        <div class="comp-icon">🩺</div>
+        <h4>Doctor Router</h4>
+        <p>Verified doctors & offline readiness slip</p>
+      </a>
+      <a href="queue.html" class="comp-card">
+        <div class="comp-icon">⏱️</div>
+        <h4>Waiting Line</h4>
+        <p>Check ongoing token & wait time</p>
+      </a>
+      <a href="labs.html" class="comp-card">
+        <div class="comp-icon">🧪</div>
+        <h4>Post-Visit Lab Finder</h4>
+        <p>Find nearby tests, prices & 1-tap call</p>
+      </a>
+      <a href="camps.html" class="comp-card">
+        <div class="comp-icon">⛺</div>
+        <h4>Free Health Camps</h4>
+        <p>Upcoming camps & 1-click posters</p>
+      </a>
+    </div>
+  </main>
+
+  <!-- Minimized Corner Staff Login Trigger -->
+  <button class="staff-corner" onclick="openStaffLogin()">🔒 Staff Login</button>
+
+  <footer class="site-footer">
+    SwasthyaSetu • Rural Healthcare Navigation Prototype (SFIC 2026) • Routing Only (No Medical Diagnosis)
+  </footer>
+
+  <script src="data.js"></script>
+  <script>
+    const STAFF_PIN = "1234";
+
+    function changeFont(size) {
+      document.documentElement.style.setProperty('--base-font', size + 'px');
+    }
+
+    function openStaffLogin() {
+      const pin = prompt("Compounder / Staff Access — Enter 4-digit PIN (Demo PIN: 1234):");
+      if (pin === null) return;
+      if (pin.trim() === STAFF_PIN) {
+        sessionStorage.setItem("swasthya_staff_auth", "true");
+        window.location.href = "register.html";
+      } else {
+        alert("Invalid staff PIN.");
+      }
+    }
+
+    function goToWaitingLine(queueId) {
+      window.location.href = `queue.html?clinic=${encodeURIComponent(queueId)}`;
+    }
+
+    function getSortedClinics(village) {
+      return [...DOCTORS].sort((a, b) => a.distances[village] - b.distances[village]);
+    }
+
+    function buildNormalCard(doc, village) {
+      const dist = doc.distances[village];
+      const liveText = doc.isPartner
+        ? `<span class="badge badge-live">Live Token: #${doc.ongoingToken}</span>`
+        : `<span class="badge">${doc.waitText}</span>`;
+
+      return `
+        <div class="card clinic-clickable" style="margin-bottom: 14px;" onclick="goToWaitingLine('${doc.queueId}')">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <div>
+              <span class="badge" style="margin-right:6px;">${doc.type}</span>
+              <strong style="color:var(--navy); font-size:1.1rem;">${doc.name}</strong>
+            </div>
+            ${liveText}
+          </div>
+          <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:6px;">
+            <strong>${doc.specialty}</strong> • ${doc.clinic} • <strong>${dist} km</strong> from ${village}
+          </p>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.9rem;">
+            <span><strong>Fee:</strong> ${doc.fee} &nbsp;|&nbsp; <strong>Wait:</strong> ${doc.waitText}</span>
+            <a href="queue.html?clinic=${encodeURIComponent(doc.queueId)}" onclick="event.stopPropagation()" style="color:var(--navy); font-weight:700; text-decoration:none;">Open Waiting Line →</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDefaultList() {
+      const village = document.getElementById('village').value;
+      const sorted = getSortedClinics(village);
+
+      document.getElementById('emergency-result').classList.add('hidden');
+      document.getElementById('recommended-container').classList.add('hidden');
+      document.getElementById('list-heading').innerText = `Active Hospitals & Clinics Near ${village}`;
+      document.getElementById('active-list').innerHTML = sorted.map(d => buildNormalCard(d, village)).join('');
+    }
+
+    function findDoctor() {
+      const village = document.getElementById('village').value;
+      const symptom = document.getElementById('symptom').value;
+      const card = document.getElementById('card').value;
+
+      const emergencyBox = document.getElementById('emergency-result');
+      const recContainer = document.getElementById('recommended-container');
+
+      emergencyBox.classList.add('hidden');
+      recContainer.classList.add('hidden');
+
+      if (!symptom) {
+        alert("Please select a symptom to highlight the best recommendation.");
+        return;
+      }
+
+      if (EMERGENCY_SYMPTOMS.includes(symptom)) {
+        emergencyBox.classList.remove('hidden');
+        return;
+      }
+
+      const sorted = getSortedClinics(village);
+      let best = sorted.find(d => d.symptoms.includes(symptom) && d.acceptsCard.includes(card));
+      if (!best) {
+        best = sorted.find(d => d.symptoms.includes(symptom)) || sorted[0];
+      }
+
+      recContainer.innerHTML = `
+        <div class="slip-box" style="margin-bottom: 24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <span class="badge" style="background:#2f855a; color:#ffffff;">✅ RECOMMENDED FOR YOU</span>
+            <span class="badge badge-live">${best.waitText}</span>
+          </div>
+          <h3 style="margin-bottom:4px;">${best.name}</h3>
+          <p style="font-weight:600; margin-bottom:10px;">
+            ${best.type} • ${best.clinic} • ${best.distances[village]} km from ${village}
+          </p>
+          <div style="margin-bottom:14px;">
+            <a href="queue.html?clinic=${encodeURIComponent(best.queueId)}" class="btn btn-orange">Go to Waiting Line & Token Tracker →</a>
+          </div>
+          <h4 style="color:#22543d; margin-bottom:6px;">📋 "Bring This" Readiness Slip (Saved Offline)</h4>
+          <ul class="slip-list">
+            <li><strong>1. Documents:</strong> ${best.docsNeeded}</li>
+            <li><strong>2. Preparation:</strong> ${best.prepNeeded}</li>
+            <li><strong>3. Expected Cost:</strong> ${best.fee}</li>
+          </ul>
+        </div>
+      `;
+      recContainer.classList.remove('hidden');
+
+      const others = sorted.filter(d => d.id !== best.id);
+      document.getElementById('list-heading').innerText = `Other Active Hospitals & Clinics Near ${village}`;
+      document.getElementById('active-list').innerHTML = others.map(d => buildNormalCard(d, village)).join('');
+    }
+
+    window.onload = renderDefaultList;
+  </script>
+</body>
+</html>

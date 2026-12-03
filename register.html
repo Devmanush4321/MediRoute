@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compounder Register — SwasthyaSetu</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Page 3 Specific Styles: Thumb-Friendly Compounder Controls */
+    .status-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+    .status-open {
+      background: var(--success-bg);
+      border: 1.5px solid var(--success);
+      color: #22543d;
+    }
+    .status-closed {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger);
+      color: var(--danger);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .big-walkin-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.15rem;
+      background: var(--orange);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 8px rgba(184, 93, 25, 0.25);
+    }
+    .big-walkin-btn:hover {
+      background: var(--orange-hover);
+    }
+    .token-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    .token-row.is-inside {
+      background: #fff8f1;
+      border: 2px solid var(--orange);
+    }
+    .token-row.is-done {
+      background: #f1f5f9;
+      opacity: 0.7;
+    }
+    .token-id {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy);
+      min-width: 70px;
+    }
+    .token-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .in-btn {
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: var(--navy);
+      color: #ffffff;
+    }
+    .in-btn:hover {
+      background: var(--navy-dark);
+    }
+    .pill-inside {
+      background: var(--orange);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .pill-done {
+      background: #cbd5e0;
+      color: #2d3748;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. TOP UTILITY BAR -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <a href="tel:108" class="emergency-link">🚑 Emergency Ambulance: 108</a>
+      <div class="a11y-controls">
+        <span>Text Size:</span>
+        <button class="a11y-btn" onclick="changeFont(18)">+A</button>
+        <button class="a11y-btn" onclick="changeFont(16)">A</button>
+        <button class="a11y-btn" onclick="changeFont(14)">-A</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. BRAND HEADER -->
+  <header class="site-header">
+    <div class="container brand-wrap">
+      <div class="brand-icon">S+</div>
+      <div>
+        <div class="brand-title">SwasthyaSetu</div>
+        <div class="brand-sub">Compounder Zero-Friction Digital Token Register</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. NAVY NAVIGATION BAR -->
+  <nav class="main-nav">
+    <div class="container">
+      <ul class="nav-links">
+        <li><a href="index.html">Home (Find Doctor)</a></li>
+        <li><a href="labs.html">Find a Lab</a></li>
+        <li><a href="register.html" class="active">Compounder Register</a></li>
+        <li><a href="camps.html">Free Health Camps</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 4. HERO SECTION -->
+  <section class="hero">
+    <div class="container">
+      <h1>2-Button Digital Queue Register</h1>
+      <p>Zero typing. Zero patient names or phone numbers stored (100% DPDP privacy-safe). Tap <strong>[ + Add Walk-In ]</strong> when a patient arrives and <strong>[ In ]</strong> when they enter the doctor's room.</p>
+    </div>
+  </section>
+
+  <!-- 5. PAGE 3 CORE FEATURE: COMPOUNDER REGISTER -->
+  <main class="container section">
+
+    <!-- Clinic Selector & Morning Check-In Failsafe -->
+    <div class="card">
+      <div class="form-grid" style="margin-bottom: 12px;">
+        <div>
+          <label for="clinic-select">Active Partner Chamber</label>
+          <select id="clinic-select" onchange="renderRegister()">
+            <option value="Block Chowk Seba Chamber (Dr. A. Chatterjee)">Block Chowk Seba Chamber (Dr. A. Chatterjee)</option>
+            <option value="Station Road Shishu Clinic (Dr. S. Mondal)">Station Road Shishu Clinic (Dr. S. Mondal)</option>
+          </select>
+        </div>
+        <div>
+          <label>Failsafe Guardrail Status</label>
+          <div style="padding: 11px 12px; background: #eef3f8; border-radius: 6px; font-size: 0.9rem; color: var(--navy); font-weight: 600;">
+            🛡️ Auto-Fallback Armed (Switches to Usual Wait if paused &gt;20m)
+          </div>
+        </div>
+      </div>
+
+      <!-- Morning 1-Tap Check-In -->
+      <div id="doctor-status-bar" class="status-banner status-open">
+        <span id="doctor-status-text">✅ Morning Check-In: Doctor is IN Today (Accepting Patients)</span>
+        <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="toggleDoctorStatus()">
+          Toggle Doctor Absent / Present
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Shift Summary Counters -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num" id="stat-ongoing">#12</div>
+        <div class="stat-label">Currently Inside</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-waiting">3</div>
+        <div class="stat-label">Waiting Outside</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-done">11</div>
+        <div class="stat-label">Completed Today</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-pace">~6m</div>
+        <div class="stat-label">Avg Time / Patient</div>
+      </div>
+    </div>
+
+    <!-- Primary Action 1: + Add Walk-In -->
+    <button class="big-walkin-btn" onclick="addWalkIn()">+ Add Walk-In (Assign Next Token in 1 Tap)</button>
+
+    <!-- Token Queue List -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 class="section-title" style="margin:0;">Today's Token Queue</h2>
+      <button class="a11y-btn" onclick="resetDemo()">↻ Reset Sample Queue</button>
+    </div>
+
+    <div id="token-list"></div>
+
+    <!-- End of Day Zero-PII CSV Export -->
+    <div class="card" style="margin-top: 24px; background: #eef3f8;">
+      <h3 style="color: var(--navy); margin-bottom: 6px;">End-of-Day Anonymized Shift Log</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+        Exports only <strong>Token Number, Issued Time, Entry Time, and Wait Duration</strong>. No names or phone numbers are ever recorded.
+      </p>
+      <button class="btn btn-orange" onclick="exportCSV()">📥 Export Today's Zero-PII CSV</button>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    SwasthyaSetu • Zero-PII Compounder Register (SFIC 2026) • Privacy-First Architecture
+  </footer>
+
+  <script>
+    
+    // Guard staff register behind session unlock
+if (sessionStorage.getItem("swasthya_staff_auth") !== "true") {
+  const pin = prompt("Staff Register Locked — Enter 4-digit PIN (Demo PIN: 1234):");
+  if (pin && pin.trim() === "1234") {
+    sessionStorage.setItem("swasthya_staff_auth", "true");
+  } else {
+    alert("Staff access required.");
+    window.location.href = "index.html";
+  }
+}
+
+// Inside saveTokens():
+function saveTokens() {
+  localStorage.setItem("swasthyasetu_tokens", JSON.stringify(tokens));
+  localStorage.setItem("swasthyasetu_last_update", String(Date.now()));
+}
+    function changeFont(size) {
+      document.documentElement.style.setProperty('--base-font', size + 'px');
+    }
+
+    // Default seeded mid-morning queue so demo looks realistic immediately
+    const DEFAULT_TOKENS = [
+      { no: 10, issued: "09:40 AM", timeIn: "10:05 AM", status: "done" },
+      { no: 11, issued: "09:48 AM", timeIn: "10:12 AM", status: "done" },
+      { no: 12, issued: "09:55 AM", timeIn: "10:18 AM", status: "inside" },
+      { no: 13, issued: "10:02 AM", timeIn: "-", status: "waiting" },
+      { no: 14, issued: "10:10 AM", timeIn: "-", status: "waiting" },
+      { no: 15, issued: "10:16 AM", timeIn: "-", status: "waiting" }
+    ];
+
+    let doctorPresent = true;
+    let tokens = JSON.parse(localStorage.getItem('swasthyasetu_tokens')) || JSON.parse(JSON.stringify(DEFAULT_TOKENS));
+
+    function saveTokens() {
+      localStorage.setItem('swasthyasetu_tokens', JSON.stringify(tokens));
+    }
+
+    function getCurrentTimeStr() {
+      const now = new Date();
+      return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Action 1: Add Walk-In in 1 Tap
+    function addWalkIn() {
+      if (!doctorPresent) {
+        alert("Doctor is marked ABSENT today. Toggle doctor status to Present first.");
+        return;
+      }
+      const lastNo = tokens.length > 0 ? tokens[tokens.length - 1].no : 0;
+      tokens.push({
+        no: lastNo + 1,
+        issued: getCurrentTimeStr(),
+        timeIn: "-",
+        status: "waiting"
+      });
+      saveTokens();
+      renderRegister();
+    }
+
+    // Action 2: Tap [ In ] on a Token -> Auto-completes the previous "inside" patient
+    function markIn(tokenNo) {
+      if (!doctorPresent) {
+        alert("Doctor is marked ABSENT today.");
+        return;
+      }
+      const nowStr = getCurrentTimeStr();
+      tokens = tokens.map(t => {
+        if (t.status === "inside") {
+          return { ...t, status: "done" };
+        }
+        if (t.no === tokenNo) {
+          return { ...t, status: "inside", timeIn: nowStr };
+        }
+        return t;
+      });
+      saveTokens();
+      renderRegister();
+    }
+
+    // Morning Check-In Toggle (Doctor Absent Failsafe)
+    function toggleDoctorStatus() {
+      doctorPresent = !doctorPresent;
+      const bar = document.getElementById('doctor-status-bar');
+      const txt = document.getElementById('doctor-status-text');
+
+      if (doctorPresent) {
+        bar.className = "status-banner status-open";
+        txt.innerText = "✅ Morning Check-In: Doctor is IN Today (Accepting Patients)";
+      } else {
+        bar.className = "status-banner status-closed";
+        txt.innerText = "🚨 Doctor Cancelled Today — Clinic Hidden & Patients Auto-Rerouted";
+      }
+    }
+
+    // Render Queue & Live Stats
+    function renderRegister() {
+      const listEl = document.getElementById('token-list');
+
+      // Update Top Counters
+      const insideTok = tokens.find(t => t.status === "inside");
+      const waitingCount = tokens.filter(t => t.status === "waiting").length;
+      const doneCount = tokens.filter(t => t.status === "done").length + 9; // +9 earlier morning tokens
+
+      document.getElementById('stat-ongoing').innerText = insideTok ? `#${insideTok.no}` : "None";
+      document.getElementById('stat-waiting').innerText = waitingCount;
+      document.getElementById('stat-done').innerText = doneCount;
+
+      // Render Rows (Show active & recent tokens clearly)
+      listEl.innerHTML = tokens.map(t => {
+        let rowClass = "token-row";
+        let actionHtml = "";
+
+        if (t.status === "inside") {
+          rowClass += " is-inside";
+          actionHtml = `<span class="pill-inside">🩺 Inside Room</span>`;
+        } else if (t.status === "done") {
+          rowClass += " is-done";
+          actionHtml = `<span class="pill-done">✓ Done</span>`;
+        } else {
+          actionHtml = `<button class="in-btn" onclick="markIn(${t.no})">[ In ]</button>`;
+        }
+
+        return `
+          <div class="${rowClass}">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div class="token-id">#${t.no}</div>
+              <div class="token-meta">
+                <div><strong>Issued:</strong> ${t.issued}</div>
+                <div><strong>Entered Room:</strong> ${t.timeIn}</div>
+              </div>
+            </div>
+            <div>${actionHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Export Anonymized CSV File
+    function exportCSV() {
+      const clinicName = document.getElementById('clinic-select').value;
+      let csvContent = "Clinic,Token_No,Time_Issued,Time_In,Status,PII_Stored\n";
+
+      tokens.forEach(t => {
+        csvContent += `"${clinicName}",${t.no},"${t.issued}","${t.timeIn}","${t.status.toUpperCase()}","NONE"\n`;
+      });
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+
+      link.setAttribute("href", url);
+      link.setAttribute("download", `SwasthyaSetu_ZeroPII_Log_${today}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function resetDemo() {
+      tokens = JSON.parse(JSON.stringify(DEFAULT_TOKENS));
+      saveTokens();
+      renderRegister();
+    }
+
+    window.onload = renderRegister;
+  </script>
+</body>
+</html>

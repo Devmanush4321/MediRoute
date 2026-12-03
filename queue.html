@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waiting Line — SwasthyaSetu</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .queue-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+    .metric-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .metric-lbl {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .fallback-note {
+      background: #fff8f1;
+      border-left: 4px solid var(--orange);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #7b341e;
+      margin-bottom: 14px;
+    }
+    .staff-corner {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 200;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+    }
+    .staff-corner:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <a href="tel:108" class="emergency-link">🚑 Emergency Ambulance: 108</a>
+      <div class="a11y-controls">
+        <span>Text Size:</span>
+        <button class="a11y-btn" onclick="changeFont(18)">+A</button>
+        <button class="a11y-btn" onclick="changeFont(16)">A</button>
+        <button class="a11y-btn" onclick="changeFont(14)">-A</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container brand-wrap">
+      <div class="brand-icon">S+</div>
+      <div>
+        <div class="brand-title">SwasthyaSetu</div>
+        <div class="brand-sub">Patient Waiting Line & Queue Tracker</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav">
+    <div class="container">
+      <ul class="nav-links">
+        <li><a href="index.html">Home (Find Doctor)</a></li>
+        <li><a href="queue.html" class="active">Waiting Line</a></li>
+        <li><a href="labs.html">Find a Lab</a></li>
+        <li><a href="camps.html">Free Health Camps</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container section">
+    <div class="card">
+      <label for="clinic-picker">Selected Clinic / Hospital</label>
+      <select id="clinic-picker" onchange="renderQueuePage()"></select>
+    </div>
+
+    <div id="queue-details" class="card"></div>
+
+    <div class="btn-row">
+      <a href="index.html" class="btn btn-outline">← Back to Doctor List</a>
+      <a href="labs.html" class="btn btn-orange">Need Lab Tests After Visit?</a>
+    </div>
+  </main>
+
+  <!-- Minimized Corner Staff Login Trigger -->
+  <button class="staff-corner" onclick="openStaffLogin()">🔒 Staff Login</button>
+
+  <footer class="site-footer">
+    SwasthyaSetu • Patient Queue View (SFIC 2026) • No Personal Data Stored
+  </footer>
+
+  <script src="data.js"></script>
+  <script>
+    const STALE_MINUTES_THRESHOLD = 20;
+    const STAFF_PIN = "1234"; // Simple prototype PIN for staff register access
+
+    function changeFont(size) {
+      document.documentElement.style.setProperty('--base-font', size + 'px');
+    }
+
+    function openStaffLogin() {
+      const pin = prompt("Compounder / Staff Access — Enter 4-digit PIN (Demo PIN: 1234):");
+      if (pin === null) return;
+      if (pin.trim() === STAFF_PIN) {
+        sessionStorage.setItem("swasthya_staff_auth", "true");
+        window.location.href = "register.html";
+      } else {
+        alert("Invalid staff PIN.");
+      }
+    }
+
+    function getQueryClinicId() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("clinic");
+    }
+
+    function populatePicker() {
+      const picker = document.getElementById("clinic-picker");
+      picker.innerHTML = DOCTORS.map(d =>
+        `<option value="${d.queueId}">${d.clinic} — ${d.name}</option>`
+      ).join("");
+
+      const fromUrl = getQueryClinicId();
+      if (fromUrl && DOCTORS.some(d => d.queueId === fromUrl)) {
+        picker.value = fromUrl;
+      }
+    }
+
+    function getLiveQueueState(doc) {
+      // Reads shared register data if compounder updated it in localStorage
+      const savedTokens = JSON.parse(localStorage.getItem("swasthyasetu_tokens") || "null");
+      const lastUpdateTs = Number(localStorage.getItem("swasthyasetu_last_update") || "0");
+      const minsSinceUpdate = lastUpdateTs ? (Date.now() - lastUpdateTs) / 60000 : 999;
+
+      if (!doc.isPartner) {
+        return {
+          mode: "usual",
+          ongoing: "Walk-In",
+          yours: "Token at Counter",
+          waitBand: doc.usualWait,
+          note: "This facility does not use live digital tokens. Showing usual wait time for this time slot."
+        };
+      }
+
+      if (minsSinceUpdate > STALE_MINUTES_THRESHOLD && !savedTokens) {
+        return {
+          mode: "fallback",
+          ongoing: doc.ongoingToken ? `#${doc.ongoingToken}` : "—",
+          yours: doc.nextToken ? `#${doc.nextToken}` : "—",
+          waitBand: doc.usualWait,
+          note: "Live counter has been idle for over 20 minutes. Automatically showing Usual Wait Time as a failsafe."
+        };
+      }
+
+      if (Array.isArray(savedTokens) && savedTokens.length > 0) {
+        const inside = savedTokens.find(t => t.status === "inside");
+        const waiting = savedTokens.filter(t => t.status === "waiting");
+        const lastToken = savedTokens[savedTokens.length - 1];
+        const estMins = Math.max(5, waiting.length * 6);
+
+        return {
+          mode: "live",
+          ongoing: inside ? `#${inside.no}` : "Starting",
+          yours: `~#${lastToken.no + 1} (Next)`,
+          waitBand: `~${estMins}–${estMins + 10} mins`,
+          note: "Updated from the compounder's token register (no patient names or phone numbers stored)."
+        };
+      }
+
+      return {
+        mode: "live",
+        ongoing: `#${doc.ongoingToken}`,
+        yours: `#${doc.nextToken}`,
+        waitBand: doc.waitText,
+        note: "Live token estimate based on current queue position."
+      };
+    }
+
+    function renderQueuePage() {
+      const selectedId = document.getElementById("clinic-picker").value;
+      const doc = DOCTORS.find(d => d.queueId === selectedId) || DOCTORS[0];
+      const q = getLiveQueueState(doc);
+
+      const badgeHtml = q.mode === "live"
+        ? `<span class="badge badge-live">Live Queue</span>`
+        : `<span class="badge">Usual Wait Fallback</span>`;
+
+      document.getElementById("queue-details").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 style="color:var(--navy); margin-bottom:2px;">${doc.clinic}</h2>
+            <p style="color:var(--text-muted); font-size:0.95rem;">${doc.name} • ${doc.specialty}</p>
+          </div>
+          ${badgeHtml}
+        </div>
+
+        <div class="queue-metrics">
+          <div class="metric-card">
+            <div class="metric-val">${q.ongoing}</div>
+            <div class="metric-lbl">Ongoing Token</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">${q.yours}</div>
+            <div class="metric-lbl">Expected Token</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" style="font-size:1.15rem;">${q.waitBand}</div>
+            <div class="metric-lbl">Estimated Wait</div>
+          </div>
+        </div>
+
+        <div class="fallback-note">${q.note}</div>
+
+        <h4 style="color:var(--navy); margin-bottom:6px;">Before You Arrive</h4>
+        <ul class="slip-list">
+          <li><strong>Documents:</strong> ${doc.docsNeeded}</li>
+          <li><strong>Preparation:</strong> ${doc.prepNeeded}</li>
+          <li><strong>Consultation Fee:</strong> ${doc.fee}</li>
+        </ul>
+      `;
+    }
+
+    window.onload = function () {
+      populatePicker();
+      renderQueuePage();
+    };
+  </script>
+</body>
+</html>
