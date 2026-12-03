@@ -1,0 +1,176 @@
+# SwasthyaSetu — Project Leaflet & Collaborative Draft
+
+> **Status:** Open Draft (Open for Team Revision & Feedback)  
+> **Initiative:** Seva First Innovation Challenge (SFIC) 2026 — Healthcare Theme  
+> **Tagline:** *Right Doctor. Right Time. Right Lab. One Single Trip.*  
+> **How to Contribute:** Edit directly, open a Pull Request, or log suggestions in the [Open Questions & Feedback Log](#7-open-questions--feedback-log) at the bottom.
+
+---
+
+## 1. What We Are Trying to Achieve
+
+In rural and semi-urban India, healthcare access often breaks down not because doctors do not exist, but because **information, timing, and preparation are completely disconnected**.
+
+**SwasthyaSetu** is a lightweight, mobile-friendly web application (PWA) designed to organize the entire healthcare journey of a rural block under one roof. Instead of acting as a simple urban booking directory, it connects **verified private doctor chambers, public PHCs, pathology labs, and free outreach health camps** into one coordinated network.
+
+Our core mission is to achieve four measurable outcomes for every rural household:
+
+1. **Eliminate Wasted Trips & Turn-Aways:** Ensure villagers know exactly which documents, health cards, and medical preparations (like fasting) they need *before* leaving home.
+2. **End Blind 2-Hour Clinic Rushes:** Balance patient crowds across the day by showing live token progress or reliable historical rush-hour patterns—and redirecting patients when a clinic overflows.
+3. **Stop Quack Maltreatment:** Make verified medical qualifications (`MBBS`, `MD`, `BAMS`, `BHMS`) and free government/NGO camps effortless to find in local languages.
+4. **Close the Post-Visit Lab Gap:** Help patients immediately locate nearby pathology labs that actually perform their prescribed tests, with transparent pricing and 1-tap phone verification.
+
+---
+
+## 2. The Ground Reality We Are Solving
+
+* **Turn-Aways at the Counter:** Villagers travel 15–30 km only to be sent back because they forgot their Aadhaar/Swasthya Sathi/Ayushman card, ate breakfast before a fasting blood test, or arrived on a day the visiting specialist was absent.
+* **Severe Rush-Hour Bottlenecks:** Without visibility into clinic crowds, everyone floods chambers during morning or local market (*haat*) hours—waiting 2+ hours while afternoon slots sit empty.
+* **Confusion After the Consultation:** Patients walk out of a doctor's chamber with a handwritten prescription and wander from shop to shop trying to find a lab that has the right machine or is still open for sample collection.
+* **Invisible Free Health Camps:** Free government and private hospital outreach camps suffer from low turnout because village-level announcements rely on fragmented word-of-mouth.
+
+---
+
+## 3. How SwasthyaSetu Works (The 4 Core Pillars)
+
+### Pillar 1: Pre-Visit Doctor & Camp Router (With "Bring This" Slip)
+* **Simple Guided Entry:** A villager—or a local **ASHA worker** on their behalf—opens the web app and enters their **Symptom, Village, and Budget/Health Card** (`Swasthya Sathi`, `Ayushman PM-JAY`, or `Cash`).
+* **Emergency First:** If symptoms indicate a life-threatening emergency (chest pain, heavy bleeding, stroke signs), the app immediately halts normal routing and displays a **108 Ambulance & Nearest 24×7 Emergency Hospital** alert.
+* **Verified Care Only:** Filters out uncertified practitioners and recommends the best verified doctor chamber, public PHC, or upcoming free health camp based on distance, wait time, and affordability.
+* **The "Bring This" Readiness Slip:** Generates a simple 3-line card (*Documents Required + Prep Instructions + Exact Cost*) saved directly to the phone so it remains readable even without internet on the road.
+
+### Pillar 2: Zero-Friction Compounder Register & Live Token Tracker
+* **Replaces the Ruled Paper Copy:** Rural compounders do not have time to type patient names or upload spreadsheets. Our app gives them a dead-simple digital register with just two actions:
+  * **`[ + Add Walk-In ]`:** 1 tap assigns the next token number in 1 second (zero typing).
+  * **`[ In ]` Toggle:** Placed next to each token number. When Token `#13` walks into the doctor's room, tapping **`[ In ]`** automatically marks `#12` as finished—handling out-of-order patients naturally.
+* **3-Number Patient Tracker:** On the villager's phone, the screen shows only three clear numbers: **Ongoing Token (`#12`)**, **Your Token (`#18`)**, and **Estimated Wait Band (`~30–35 mins`)**.
+* **Privacy-Safe Daily Summary:** At the end of the day, the compounder gets a 1-tap visual shift summary and an **`[ Export CSV ]`** option. **Zero patient names or phone numbers are stored**—only anonymized token counts and wait times, protecting both patient privacy and doctor comfort.
+
+### Pillar 3: Post-Visit Pathology Lab Finder
+* **Dedicated Tab + In-App Chatbot:** After seeing the doctor, the patient or ASHA worker opens the **"Find a Lab"** section or asks the in-app chatbot using **quick-tap test chips** (`Blood Sugar`, `CBC`, `Thyroid`, `ECG`, `X-Ray`, `Ultrasound`) or simple everyday words.
+* **Actionable Lab Cards:** Instantly lists nearby verified labs that offer those exact tests, sorted by distance from the doctor's chamber—showing **full address, landmark, 1-tap call button, test price, and fasting/cutoff timings**.
+
+### Pillar 4: Block Crowd Redirection & Camp Noticeboard
+* **Active Overflow Redirection:** When a partner chamber's live queue exceeds a heavy-rush threshold (e.g., >90 minutes wait), the app flags it as **"Heavy Rush Today"** and gently guides new incoming patients to the next nearest verified chamber with a shorter wait.
+* **1-Click Rural Camp Posters:** Features a live noticeboard of upcoming free health camps and visiting specialists, with a **1-click local-language poster generator** that ASHA workers and Panchayat members can download and share locally.
+
+---
+
+## 4. Built-In Safeguards (Designed for Rural Reality)
+
+| Real-World Challenge | How SwasthyaSetu Handles It Automatically |
+| :--- | :--- |
+| **Compounder gets busy & stops tapping `[ In ]`** | **20-Minute Automatic Fallback:** If the live counter pauses for 20 minutes, the app seamlessly switches from *"Live Token ETA"* to *"Usual Wait Time"* based on past crowd patterns—never showing a frozen or false timer. |
+| **Small clinics don't want to use any software** | **Works Without Clinic Software:** Non-partner chambers still display reliable *"Best Time to Visit"* badges built from quick 3-tap post-visit patient feedback and local *haat*-day rush patterns. |
+| **Doctor cancels chamber unexpectedly** | **Morning 1-Tap Check-In:** A quick morning ping asks the compounder if the doctor is in today; if cancelled, the clinic is temporarily hidden and patients are rerouted. |
+| **Elderly villagers with no smartphones** | **ASHA-Assisted Mode:** Designed so local ASHA workers, ANMs, and village pharmacy/CSC operators can look up clinics, book tokens, and play vernacular audio instructions on behalf of villagers. |
+| **Messy handwritten prescriptions** | **Quick-Tap Chips & Everyday Terms:** Patients don't need to spell medical terms; common local words and abbreviations automatically map to the right lab tests. |
+| **Patchy 2G/3G rural internet** | **Lightweight Web App (PWA):** Works directly in any mobile browser without heavy Play Store downloads and caches the "Bring This" slip for offline viewing. |
+| **Medical & Legal Safety** | **Strict Routing Only:** The app never diagnoses diseases or prescribes medicine—it strictly connects symptoms to verified specialists and redirects emergencies to **108 Ambulance**. |
+
+---
+
+## 5. Phased Rollout & Technology Roadmap
+
+We start lean with a zero-cost, reliable setup for initial screening, and progressively introduce advanced capabilities as government mentorship and funding unlock:
+
+### Stage 1 — Screening & Prototype *(Current Phase | ₹0 Cost)*
+* **Goal:** Prove the concept with a clean, clickable mobile web app grounded in 1 real rural block.
+* **Tech:** Lightweight mobile web app (HTML/CSS/JS or React + Tailwind), free OpenStreetMap view, in-browser 1-click camp poster generator, local/free cloud database (Supabase) seeded with real block clinics/labs, and a Before-vs-After impact simulation.
+
+### Stage 2 — Mentored Block Pilot *(Round 2 | 1 Full Block)*
+* **Goal:** Live 3-month field deployment across 15–20 villages with local ASHA workers and partner chambers.
+* **Tech:** Offline-first Progressive Web App (PWA) with Bengali/Hindi language toggle, real-time compounder `[ In ]` token syncing, automated 3-tap post-visit feedback collection, and morning 1-tap doctor availability check-ins.
+
+### Stage 3 — District & State Scale *(Multi-Block Expansion)*
+* **Goal:** Scale across West Bengal, Bihar, and Jharkhand with zero-friction public-private integration.
+* **Tech:** Dedicated Android app wrapper, vernacular voice assistant (speak-to-route), **"Snap Prescription"** camera reader for instant lab matching, automated WhatsApp/SMS 48-hour village camp broadcasts, and integration with government ABDM hospital token systems.
+
+---
+
+## 6. Complete End-to-End System Flowchart
+
+```text
+================================================================================
+                     SWASTHYASETU — COMPLETE SYSTEM FLOW
+================================================================================
+
+  [ START: VILLAGER OR ASHA WORKER OPENS WEB APP ]
+                         │
+       ┌─────────────────┴──────────────────────────────┐
+       ▼                                                ▼
+(A) BEFORE DOCTOR VISIT                         (B) AFTER DOCTOR VISIT
+Enters: Symptom + Village + Card/Budget         Opens "Find a Lab" Tab or Chatbot
+       │                                                │
+       ▼                                                ▼
+┌──────────────────────────────┐                Taps Quick Test Chips
+│   EMERGENCY RED-FLAG CHECK   │                (Sugar, CBC, Thyroid, ECG, etc.)
+└──────┬───────────────┬───────┘                        │
+  YES  │               │  NO                            ▼
+       ▼               ▼                        Matches Nearby Verified Labs
+[ FLASH 108 ]   Filters Verified Only           (Ranked by distance from chamber)
+[ AMBULANCE ]   (MBBS/MD/BAMS + Camps)                  │
+[ & 24x7 ER ]          │                                ▼
+                       ▼                        ┌──────────────────────────────┐
+                Checks Clinic Queue Status      │     LAB RESULT CARD          │
+                ┌──────┴──────────────┐         │ • Address & Landmark         │
+                ▼                     ▼         │ • 1-Tap Phone Call Button    │
+         [Partner Clinic]     [Non-Partner]     │ • Exact Test Price           │
+         Live Token Queue     Usual Wait Badge  │ • Fasting / Cutoff Alert     │
+         (From Compounder)    (Past Feedback)   └──────────────────────────────┘
+                │                     │
+                ▼                     │
+       Is Queue > 90 Mins?            │
+        ├── YES ──► Redirect to next  │
+        │           nearest clinic    │
+        └── NO ◄──────────────────────┘
+                │
+                ▼
+┌─────────────────────────────────────────┐
+│  OUTPUT: "BRING THIS" READINESS SLIP    │
+│  1. Docs (Aadhaar / Swasthya Sathi)     │
+│  2. Prep (Fasting / Old Reports)        │
+│  3. Exact Fee + Live/Usual Wait Time    │
+│  [ Saved Offline on Phone ]             │
+└──────────────────┬──────────────────────┘
+                   │
+                   ▼
+   [ PATIENT / ASHA TRACKS LIVE QUEUE ]
+   Shows: Ongoing (#12) | Yours (#18) | Wait (~30m)
+                   ▲
+                   │ (Live Sync — Falls back to "Usual Wait"
+                   │  if paused for >20 mins)
+┌──────────────────┴───────────────────────────────────────────────────────────┐
+│                 (C) COMPOUNDER'S DIGITAL REGISTER (CLINIC SIDE)              │
+│  1. Morning Ping: Confirms "Doctor Available Today? Yes/No"                  │
+│  2. [ + Add Walk-In ]: 1 tap issues next token (Zero typing, Zero PII)       │
+│  3. [ In ] Toggle: Tapping [In] on #13 marks #12 Done & updates live ETAs    │
+│  4. End of Day: 1-Tap Visual Summary + [ Export CSV ]                        │
+│  5. Midnight Loop: Anonymized wait times auto-update future rush predictions │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                 (D) RURAL CAMP NOTICEBOARD (BLOCK-WIDE)                      │
+│  • Lists upcoming Free Govt & Private Hospital Health Camps                  │
+│  • 1-Click Local-Language Poster Generator ──► Shared by ASHA / Panchayats   │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 7. Open Questions & Feedback Log
+
+> **Team & Reviewers:** Please check off finalized decisions or add your comments below.
+
+### Pending Decisions
+- [ ] **Final Project Name:** Keep *SwasthyaSetu* or finalize an alternative?
+- [ ] **Target Pilot Block:** Confirm the exact rural block & district (West Bengal / Bihar / Jharkhand) for Stage 1 data grounding.
+- [ ] **Primary Language for Demo:** Bengali, Hindi, or Bilingual toggle?
+- [ ] **Initial Test Chip List:** Finalize the top 15–20 pathology tests to seed in the Lab Finder.
+
+### Reviewer Comments & Suggested Revisions
+
+| Date | Reviewer Name | Section | Suggestion / Concern | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| *YYYY-MM-DD* | *Name* | *e.g., Pillar 2* | *Add your feedback here...* | *Open* |
+| | | | | |
