@@ -154,48 +154,38 @@ YES│        │NO          │               │ • Landmark   │        │
 
 ---
 
-## Open Questions & Feedback Log
-
-> **Team & Reviewers:** Please check off finalized decisions or add your comments below.
-
-### Pending Decisions
-- [ ] **Final Project Name:** Keep *MediRoute* or finalize an alternative?
-- [ ] **Target Pilot Block:** Confirm the exact rural block & district 
-- [ ] **Primary Language for Demo:** Bengali, Hindi, or Bilingual toggle?
-- [ ] **Initial Test Chip List:** Finalize the top 15–20 pathology tests to seed in the Lab Finder.
-
-###  7. Expected Improvements.
+##  7. Expected Improvements.
 Collaborators are welcome to pick up any of the modular tasks below—each is scoped cleanly so contributors can ship practical improvements without over-engineering:
 
-**Real-Time Multi-Device Queue Sync (Firebase Realtime Database)**
+### Real-Time Multi-Device Queue Sync (Firebase Realtime Database)
 
-Goal: Sync live tokens and doctor delay updates across compounder and patient devices in real time while keeping static clinic/lab data local.
+* **Goal: Sync live tokens and doctor delay updates across compounder and patient devices in real time while keeping static clinic/lab data local.**
 
-Rquirement: Frontend/full-stack contributors comfortable with event listeners and state synchronization.
+* **Rquirement: Frontend/full-stack contributors comfortable with event listeners and state synchronization.**
 
-**Offline Caching & Installable PWA (manifest.json + Service Worker)**
+### Offline Caching & Installable PWA (manifest.json + Service Worker)**
 
-Goal: Cache static assets and recent clinic/camp data so users on unstable rural networks can still open key screens and readiness details offline.
+* **Goal: Cache static assets and recent clinic/camp data so users on unstable rural networks can still open key screens and readiness details offline.**
 
-Rquirements: web reliability, caching strategies, and mobile UX.
+* **Rquirements: web reliability, caching strategies, and mobile UX.**
 
-**Safer Staff Authentication & Role Boundaries**
+### Safer Staff Authentication & Role Boundaries**
 
-Goal: Replace the client-side demo PIN gate with proper staff login and database write restrictions so patients stay strictly read-only while authorized staff update queues.
+* **Goal: Replace the client-side demo PIN gate with proper staff login and database write restrictions so patients stay strictly read-only while authorized staff update queues.**
 
-Rquirements: familiarity with auth flows and access control basics.
+* **Rquirements: familiarity with auth flows and access control basics.**
 
-**Smarter Wait-Time Math & Queue Edge Cases**
+### Smarter Wait-Time Math & Queue Edge Cases**
 
-Goal: Compute rolling average consultation times from recent token transitions (combined with doctor delay flags) and add clean handling for skipped/no-show tokens.
+* **Goal: Compute rolling average consultation times from recent token transitions (combined with doctor delay flags) and add clean handling for skipped/no-show tokens.**
 
-Rquirements: practical data logic and edge-case testing.
+* **Rquirements: practical data logic and edge-case testing.**
 
-**Bilingual UI (Bengali / English) & District Data Expansion**
+### Bilingual UI (Bengali / English) & District Data Expansion
 
-Goal: Add a lightweight language toggle for key labels/instructions and expand verified district clinic, lab, and camp entries in data.js.
+* **Goal: Add a lightweight language toggle for key labels/instructions and expand verified district clinic, lab, and camp entries in data.js.**
 
-Rquirements: Local contributors, translators, and domain researchers familiar with district healthcare facilities.
+* **Rquirements: Local contributors, translators, and domain researchers familiar with district healthcare facilities.**
 
 ## Open Questions & Feedback Log
 
