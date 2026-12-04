@@ -6,13 +6,7 @@
   <title>Find a Lab — SwasthyaSetu</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* Page 2 Specific Styles: Quick-Tap Test Chips */
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 12px 0 18px 0;
-    }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px 0; }
     .test-chip {
       background: #eef3f8;
       color: var(--navy);
@@ -23,14 +17,8 @@
       font-size: 0.9rem;
       cursor: pointer;
     }
-    .test-chip:hover {
-      border-color: var(--navy);
-    }
-    .test-chip.active-chip {
-      background: var(--navy);
-      color: #ffffff;
-      border-color: var(--navy);
-    }
+    .test-chip:hover { border-color: var(--navy); }
+    .test-chip.active-chip { background: var(--navy); color: #ffffff; border-color: var(--navy); }
     .lab-match-box {
       background: var(--success-bg);
       border: 2px solid var(--success);
@@ -46,7 +34,6 @@
       margin: 10px 0;
       color: #7b341e;
     }
-        
     .staff-corner {
       position: fixed;
       right: 14px;
@@ -61,15 +48,11 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       cursor: pointer;
     }
-    .staff-corner:hover {
-      border-color: var(--navy);
-      color: var(--navy);
-    }
+    .staff-corner:hover { border-color: var(--navy); color: var(--navy); }
   </style>
 </head>
 <body>
 
-  <!-- 1. TOP UTILITY BAR -->
   <div class="utility-bar">
     <div class="container utility-inner">
       <a href="tel:108" class="emergency-link">🚑 Emergency Ambulance: 108</a>
@@ -77,14 +60,23 @@
         <span>Text Size:</span>
         <button class="a11y-btn" onclick="changeFont(18)">+A</button>
         <button class="a11y-btn" onclick="changeFont(16)">A</button>
-        <!-- Minimized Corner Staff Login Trigger -->
-        <button class="staff-corner" onclick="openStaffLogin()">🔒 Staff Login</button>
         <button class="a11y-btn" onclick="changeFont(14)">-A</button>
       </div>
     </div>
   </div>
 
-  <!-- 2. BRAND HEADER -->
+  <div class="district-bar">
+    <div class="container district-inner">
+      <div class="district-select-wrap">
+        <label for="district-select">📍 District:</label>
+        <select id="district-select" onchange="onDistrictChange()"></select>
+      </div>
+      <a href="assistant.html" style="color:var(--navy); font-weight:700; text-decoration:none; font-size:0.88rem;">
+        🤖 Confused about prescription tests? Ask AI Assistant →
+      </a>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="container brand-wrap">
       <div class="brand-icon">S+</div>
@@ -95,7 +87,6 @@
     </div>
   </header>
 
-  <!-- 3. NAVY NAVIGATION BAR -->
   <nav class="main-nav">
     <div class="container">
       <ul class="nav-links">
@@ -107,30 +98,23 @@
     </div>
   </nav>
 
-  <!-- 4. HERO SECTION -->
   <section class="hero">
     <div class="container">
       <h1>Find Nearby Verified Pathology Labs</h1>
-      <p>Just walked out of a doctor's chamber? Tap the prescribed test below or type what's on your prescription (e.g., <em>"sugar"</em>, <em>"USG"</em>, <em>"TSH"</em>) to see prices, fasting rules, and 1-tap phone numbers.</p>
+      <p>Tap a prescribed test below or type what's on your prescription (e.g., <em>"sugar"</em>, <em>"USG"</em>, <em>"TSH"</em>) to see prices, fasting cutoffs, home collection availability, and 1-tap call numbers.</p>
     </div>
   </section>
 
-  <!-- 5. PAGE 2 CORE FEATURE: LAB FINDER & ASSISTANT -->
   <main class="container section">
     <div class="card">
       <div class="form-grid">
         <div>
-          <label for="lab-location">Your Current Location / Chamber Area</label>
-          <select id="lab-location" onchange="updateLabView()">
-            <option value="Block Chowk">Block Chowk</option>
-            <option value="Rampur">Rampur</option>
-            <option value="Keshavpur">Keshavpur</option>
-            <option value="Station Para">Station Para</option>
-          </select>
+          <label for="lab-location">Your Locality / Chamber Area</label>
+          <select id="lab-location" onchange="updateLabView()"></select>
         </div>
 
         <div>
-          <label for="lab-query">Ask Lab Assistant (Type Test or Abbreviation)</label>
+          <label for="lab-query">Search Test or Abbreviation</label>
           <input type="text" id="lab-query" placeholder="e.g., sugar, FBS, ECG, USG, thyroid..." oninput="handleSearchInput()" />
         </div>
       </div>
@@ -148,19 +132,24 @@
       </div>
     </div>
 
-    <!-- LAB RESULTS -->
-    <h2 class="section-title" id="lab-heading">All Verified Labs Near Block Chowk</h2>
+    <h2 class="section-title" id="lab-heading">All Verified Labs Near You</h2>
     <div id="lab-results"></div>
   </main>
+
+  <button class="staff-corner" onclick="openStaffLogin()">🔒 Staff Login</button>
 
   <footer class="site-footer">
     SwasthyaSetu • Rural Healthcare Navigation Prototype (SFIC 2026) • Call lab before traveling for fasting cutoffs
   </footer>
 
-  <!-- Load Shared Data & Page 2 Logic -->
   <script src="data.js"></script>
   <script>
     const STAFF_PIN = "1234";
+    let selectedTest = "";
+
+    function changeFont(size) {
+      document.documentElement.style.setProperty('--base-font', size + 'px');
+    }
 
     function openStaffLogin() {
       const pin = prompt("Compounder / Staff Access — Enter 4-digit PIN (Demo PIN: 1234):");
@@ -172,36 +161,43 @@
         alert("Invalid staff PIN.");
       }
     }
-    let selectedTest = "";
 
-    function changeFont(size) {
-      document.documentElement.style.setProperty('--base-font', size + 'px');
+    function initDistricts() {
+      const distSel = document.getElementById("district-select");
+      const savedDist = localStorage.getItem("swasthya_district") || "Purba Bardhaman";
+      distSel.innerHTML = Object.keys(DISTRICTS).map(d => `<option value="${d}">${d}</option>`).join("");
+      distSel.value = DISTRICTS[savedDist] ? savedDist : "Purba Bardhaman";
+      populateLocalities();
     }
 
-    // Handle Quick-Tap Chips
-    function selectChip(testName, btnElement) {
-      selectedTest = testName;
-      document.getElementById('lab-query').value = testName;
+    function populateLocalities() {
+      const dist = document.getElementById("district-select").value;
+      localStorage.setItem("swasthya_district", dist);
+      const areas = DISTRICTS[dist] || [];
+      document.getElementById("lab-location").innerHTML = areas.map(a => `<option value="${a}">${a}</option>`).join("");
+    }
 
-      // Highlight active chip
-      document.querySelectorAll('.test-chip').forEach(b => b.classList.remove('active-chip'));
-      if (btnElement) btnElement.classList.add('active-chip');
-
+    function onDistrictChange() {
+      populateLocalities();
       updateLabView();
     }
 
-    // Handle Chatbot / Text Input with Synonym Mapping
+    function selectChip(testName, btnElement) {
+      selectedTest = testName;
+      document.getElementById('lab-query').value = testName;
+      document.querySelectorAll('.test-chip').forEach(b => b.classList.remove('active-chip'));
+      if (btnElement) btnElement.classList.add('active-chip');
+      updateLabView();
+    }
+
     function handleSearchInput() {
       const raw = document.getElementById('lab-query').value.trim().toLowerCase();
       document.querySelectorAll('.test-chip').forEach(b => b.classList.remove('active-chip'));
-
       if (!raw) {
         selectedTest = "";
         updateLabView();
         return;
       }
-
-      // Check if user typed a known synonym (e.g., "fbs", "usg", "sugar")
       let matched = "";
       for (const [key, standardName] of Object.entries(TEST_SYNONYMS)) {
         if (raw.includes(key)) {
@@ -209,7 +205,6 @@
           break;
         }
       }
-
       selectedTest = matched || raw;
       updateLabView();
     }
@@ -221,18 +216,18 @@
       updateLabView();
     }
 
-    // Render Labs (Default = All sorted by distance; Filtered = Matching labs highlighted in green)
     function updateLabView() {
+      const dist = document.getElementById('district-select').value;
       const loc = document.getElementById('lab-location').value;
       const heading = document.getElementById('lab-heading');
       const container = document.getElementById('lab-results');
 
-      // Sort all labs by distance from chosen location
-      const sortedLabs = [...LABS].sort((a, b) => a.distances[loc] - b.distances[loc]);
+      const sortedLabs = LABS
+        .filter(l => l.district === dist)
+        .sort((a, b) => (a.distances[loc] ?? 99) - (b.distances[loc] ?? 99));
 
-      // CASE 1: No test selected -> Show all nearby labs
       if (!selectedTest) {
-        heading.innerText = `All Verified Labs Near ${loc}`;
+        heading.innerText = `All Verified Labs in ${dist} (Near ${loc})`;
         container.innerHTML = sortedLabs.map(lab => {
           const testList = Object.keys(lab.tests).join(" • ");
           return `
@@ -242,32 +237,33 @@
                   <span class="badge" style="margin-right:6px;">${lab.type}</span>
                   <strong style="color:var(--navy); font-size:1.1rem;">${lab.name}</strong>
                 </div>
-                <span class="badge badge-live">${lab.distances[loc]} km away</span>
+                <span class="badge badge-live">${lab.distances[loc] ?? "—"} km away</span>
               </div>
               <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:6px;">📍 ${lab.address}</p>
-              <p style="font-size:0.9rem; margin-bottom:10px;">🕒 ${lab.timings}</p>
+              <p style="font-size:0.9rem; margin-bottom:10px;">
+                🕒 ${lab.timings} &nbsp;|&nbsp; 🏠 <strong>Home Sample Collection:</strong> ${lab.homeCollection}
+              </p>
               <p style="font-size:0.85rem; color:var(--navy); margin-bottom:12px;"><strong>Facilities:</strong> ${testList}</p>
-              <a href="tel:${lab.phone}" class="btn btn-outline">📞 Call Lab (${lab.phone})</a>
+              <a href="tel:${lab.phone}" class="btn btn-outline btn-sm">📞 Call Lab (${lab.phone})</a>
             </div>
           `;
         }).join('');
         return;
       }
 
-      // CASE 2: Specific test selected -> Filter matching labs & highlight in green
       const matchingLabs = sortedLabs.filter(lab => lab.tests[selectedTest]);
 
       if (matchingLabs.length === 0) {
-        heading.innerText = `No labs found for "${selectedTest}"`;
+        heading.innerText = `No labs found for "${selectedTest}" in ${dist}`;
         container.innerHTML = `
           <div class="card">
-            <p>We couldn't find an exact match for <strong>"${selectedTest}"</strong>. Try tapping one of the quick test chips above (like <em>Blood Sugar</em>, <em>CBC</em>, or <em>Ultrasound</em>).</p>
+            <p>We couldn't find an exact match for <strong>"${selectedTest}"</strong> in ${dist}. Try tapping one of the quick test chips above.</p>
           </div>
         `;
         return;
       }
 
-      heading.innerText = `Labs Offering "${selectedTest}" Near ${loc}`;
+      heading.innerText = `Labs Offering "${selectedTest}" in ${dist} (Near ${loc})`;
       container.innerHTML = matchingLabs.map((lab, index) => {
         const info = lab.tests[selectedTest];
         const isClosest = index === 0;
@@ -283,7 +279,7 @@
                 ${topBadge}
                 <strong style="color:var(--navy); font-size:1.15rem; margin-left:6px;">${lab.name}</strong>
               </div>
-              <span class="badge badge-live">${lab.distances[loc]} km away</span>
+              <span class="badge badge-live">${lab.distances[loc] ?? "—"} km away</span>
             </div>
 
             <p style="font-weight:600; margin-bottom:6px;">📍 ${lab.address}</p>
@@ -292,17 +288,25 @@
             </p>
 
             <div class="prep-alert">
-              <strong>⚠️ Prep / Cutoff Rule:</strong> ${info.prep}
+              <strong>⚠️ Prep / Cutoff Rule:</strong> ${info.prep} &nbsp;|&nbsp; <strong>🏠 Home Sample Collection:</strong> ${lab.homeCollection}
             </div>
 
-            <a href="tel:${lab.phone}" class="btn btn-orange" style="margin-top:6px;">📞 1-Tap Call Lab (${lab.phone})</a>
+            <a href="tel:${lab.phone}" class="btn btn-orange btn-sm" style="margin-top:6px;">📞 1-Tap Call Lab (${lab.phone})</a>
           </div>
         `;
       }).join('');
     }
-n
-    // Load default list on open
-    window.onload = updateLabView;
+
+    window.onload = function () {
+      const params = new URLSearchParams(window.location.search);
+      const testParam = params.get("test");
+      initDistricts();
+      if (testParam) {
+        selectedTest = testParam;
+        document.getElementById("lab-query").value = testParam;
+      }
+      updateLabView();
+    };
   </script>
 </body>
 </html>

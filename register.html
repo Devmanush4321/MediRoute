@@ -6,7 +6,6 @@
   <title>Compounder Register — SwasthyaSetu</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* Page 3 Specific Styles: Thumb-Friendly Compounder Controls */
     .status-banner {
       display: flex;
       justify-content: space-between;
@@ -15,19 +14,11 @@
       gap: 12px;
       padding: 14px 18px;
       border-radius: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       font-weight: 600;
     }
-    .status-open {
-      background: var(--success-bg);
-      border: 1.5px solid var(--success);
-      color: #22543d;
-    }
-    .status-closed {
-      background: var(--danger-bg);
-      border: 1.5px solid var(--danger);
-      color: var(--danger);
-    }
+    .status-open { background: var(--success-bg); border: 1.5px solid var(--success); color: #22543d; }
+    .status-closed { background: var(--danger-bg); border: 1.5px solid var(--danger); color: var(--danger); }
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -41,18 +32,8 @@
       padding: 14px;
       text-align: center;
     }
-    .stat-num {
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: var(--navy);
-      line-height: 1.2;
-    }
-    .stat-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-top: 4px;
-    }
+    .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 4px; }
     .big-walkin-btn {
       width: 100%;
       padding: 16px;
@@ -66,40 +47,28 @@
       margin-bottom: 18px;
       box-shadow: 0 3px 8px rgba(184, 93, 25, 0.25);
     }
-    .big-walkin-btn:hover {
-      background: var(--orange-hover);
-    }
+    .big-walkin-btn:hover { background: var(--orange-hover); }
     .token-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       padding: 14px 16px;
       border: 1px solid var(--border);
       border-radius: 8px;
       margin-bottom: 10px;
       background: #ffffff;
     }
-    .token-row.is-inside {
-      background: #fff8f1;
-      border: 2px solid var(--orange);
-    }
-    .token-row.is-done {
-      background: #f1f5f9;
-      opacity: 0.7;
-    }
-    .token-id {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--navy);
-      min-width: 70px;
-    }
-    .token-meta {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
+    .token-row.is-inside { background: #fff8f1; border: 2px solid var(--orange); }
+    .token-row.is-absent { background: #fff5f5; border: 1.5px dashed var(--danger); }
+    .token-row.is-done { background: #f1f5f9; opacity: 0.7; }
+    .token-id { font-size: 1.25rem; font-weight: 800; color: var(--navy); min-width: 65px; }
+    .token-meta { font-size: 0.85rem; color: var(--text-muted); }
+    .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
     .in-btn {
-      padding: 10px 20px;
-      font-size: 1rem;
+      padding: 9px 16px;
+      font-size: 0.95rem;
       font-weight: 800;
       border-radius: 6px;
       border: none;
@@ -107,30 +76,32 @@
       background: var(--navy);
       color: #ffffff;
     }
-    .in-btn:hover {
-      background: var(--navy-dark);
+    .absent-btn {
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1.5px solid var(--danger);
+      cursor: pointer;
+      background: #ffffff;
+      color: var(--danger);
     }
-    .pill-inside {
-      background: var(--orange);
+    .requeue-btn {
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: #2b6cb0;
       color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 700;
     }
-    .pill-done {
-      background: #cbd5e0;
-      color: #2d3748;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
+    .pill-inside { background: var(--orange); color: #ffffff; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; }
+    .pill-done { background: #cbd5e0; color: #2d3748; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; }
   </style>
 </head>
 <body>
 
-  <!-- 1. TOP UTILITY BAR -->
   <div class="utility-bar">
     <div class="container utility-inner">
       <a href="tel:108" class="emergency-link">🚑 Emergency Ambulance: 108</a>
@@ -143,7 +114,6 @@
     </div>
   </div>
 
-  <!-- 2. BRAND HEADER -->
   <header class="site-header">
     <div class="container brand-wrap">
       <div class="brand-icon">S+</div>
@@ -154,53 +124,53 @@
     </div>
   </header>
 
-  <!-- 3. NAVY NAVIGATION BAR -->
   <nav class="main-nav">
     <div class="container">
       <ul class="nav-links">
         <li><a href="index.html">Home (Find Doctor)</a></li>
+        <li><a href="queue.html">Waiting Line</a></li>
         <li><a href="labs.html">Find a Lab</a></li>
-        <li><a href="register.html" class="active">Compounder Register</a></li>
         <li><a href="camps.html">Free Health Camps</a></li>
       </ul>
     </div>
   </nav>
 
-  <!-- 4. HERO SECTION -->
   <section class="hero">
     <div class="container">
-      <h1>2-Button Digital Queue Register</h1>
-      <p>Zero typing. Zero patient names or phone numbers stored (100% DPDP privacy-safe). Tap <strong>[ + Add Walk-In ]</strong> when a patient arrives and <strong>[ In ]</strong> when they enter the doctor's room.</p>
+      <h1>Compounder Digital Queue Register</h1>
+      <p>Zero PII stored. Manage walk-ins, broadcast confirmed doctor delays to waiting villagers, mark absent tokens, and apply priority or penalty re-slotting automatically.</p>
     </div>
   </section>
 
-  <!-- 5. PAGE 3 CORE FEATURE: COMPOUNDER REGISTER -->
   <main class="container section">
 
-    <!-- Clinic Selector & Morning Check-In Failsafe -->
+    <!-- Clinic Selector, Doctor Delay Control & Penalty Setting -->
     <div class="card">
-      <div class="form-grid" style="margin-bottom: 12px;">
+      <div class="form-grid">
         <div>
           <label for="clinic-select">Active Partner Chamber</label>
-          <select id="clinic-select" onchange="renderRegister()">
-            <option value="Block Chowk Seba Chamber (Dr. A. Chatterjee)">Block Chowk Seba Chamber (Dr. A. Chatterjee)</option>
-            <option value="Station Road Shishu Clinic (Dr. S. Mondal)">Station Road Shishu Clinic (Dr. S. Mondal)</option>
-          </select>
+          <select id="clinic-select" onchange="loadClinicQueue()"></select>
         </div>
+
         <div>
-          <label>Failsafe Guardrail Status</label>
-          <div style="padding: 11px 12px; background: #eef3f8; border-radius: 6px; font-size: 0.9rem; color: var(--navy); font-weight: 600;">
-            🛡️ Auto-Fallback Armed (Switches to Usual Wait if paused &gt;20m)
+          <label for="doctor-delay">Doctor Delay Today (Extra Mins)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="doctor-delay" min="0" max="180" value="0" placeholder="e.g., 8" />
+            <button class="btn btn-orange btn-sm" onclick="saveDoctorDelay()">Update</button>
           </div>
+          <small style="color:var(--text-muted); font-size:0.8rem;">Routine: 5m/patient. Adding 8m shows 13m for next patient.</small>
+        </div>
+
+        <div>
+          <label for="penalty-skip">General Absent Penalty (Patients Skip)</label>
+          <input type="number" id="penalty-skip" min="1" max="20" value="5" onchange="savePenaltySetting()" />
+          <small style="color:var(--text-muted); font-size:0.8rem;">Elderly / Child / Suffering patients bypass penalty & go Next.</small>
         </div>
       </div>
 
-      <!-- Morning 1-Tap Check-In -->
       <div id="doctor-status-bar" class="status-banner status-open">
         <span id="doctor-status-text">✅ Morning Check-In: Doctor is IN Today (Accepting Patients)</span>
-        <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="toggleDoctorStatus()">
-          Toggle Doctor Absent / Present
-        </button>
+        <button class="btn btn-outline btn-sm" onclick="toggleDoctorStatus()">Toggle Absent / Present</button>
       </div>
     </div>
 
@@ -215,19 +185,17 @@
         <div class="stat-label">Waiting Outside</div>
       </div>
       <div class="stat-box">
-        <div class="stat-num" id="stat-done">11</div>
-        <div class="stat-label">Completed Today</div>
+        <div class="stat-num" id="stat-absent">0</div>
+        <div class="stat-label">Marked Absent</div>
       </div>
       <div class="stat-box">
-        <div class="stat-num" id="stat-pace">~6m</div>
-        <div class="stat-label">Avg Time / Patient</div>
+        <div class="stat-num" id="stat-next-wait">~5m</div>
+        <div class="stat-label">Next Patient Wait</div>
       </div>
     </div>
 
-    <!-- Primary Action 1: + Add Walk-In -->
     <button class="big-walkin-btn" onclick="addWalkIn()">+ Add Walk-In (Assign Next Token in 1 Tap)</button>
 
-    <!-- Token Queue List -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <h2 class="section-title" style="margin:0;">Today's Token Queue</h2>
       <button class="a11y-btn" onclick="resetDemo()">↻ Reset Sample Queue</button>
@@ -235,11 +203,10 @@
 
     <div id="token-list"></div>
 
-    <!-- End of Day Zero-PII CSV Export -->
     <div class="card" style="margin-top: 24px; background: #eef3f8;">
       <h3 style="color: var(--navy); margin-bottom: 6px;">End-of-Day Anonymized Shift Log</h3>
       <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
-        Exports only <strong>Token Number, Issued Time, Entry Time, and Wait Duration</strong>. No names or phone numbers are ever recorded.
+        Exports Token Number, Issued Time, Entry Time, Status, and Priority/Penalty notes (Zero PII).
       </p>
       <button class="btn btn-orange" onclick="exportCSV()">📥 Export Today's Zero-PII CSV</button>
     </div>
@@ -250,68 +217,105 @@
     SwasthyaSetu • Zero-PII Compounder Register (SFIC 2026) • Privacy-First Architecture
   </footer>
 
+  <script src="data.js"></script>
   <script>
-    
     // Guard staff register behind session unlock
-if (sessionStorage.getItem("swasthya_staff_auth") !== "true") {
-  const pin = prompt("Staff Register Locked — Enter 4-digit PIN (Demo PIN: 1234):");
-  if (pin && pin.trim() === "1234") {
-    sessionStorage.setItem("swasthya_staff_auth", "true");
-  } else {
-    alert("Staff access required.");
-    window.location.href = "index.html";
-  }
-}
+    if (sessionStorage.getItem("swasthya_staff_auth") !== "true") {
+      const pin = prompt("Staff Register Locked — Enter 4-digit PIN (Demo PIN: 1234):");
+      if (pin && pin.trim() === "1234") {
+        sessionStorage.setItem("swasthya_staff_auth", "true");
+      } else {
+        alert("Staff access required.");
+        window.location.href = "index.html";
+      }
+    }
 
-// Inside saveTokens():
-function saveTokens() {
-  localStorage.setItem("swasthyasetu_tokens", JSON.stringify(tokens));
-  localStorage.setItem("swasthyasetu_last_update", String(Date.now()));
-}
     function changeFont(size) {
       document.documentElement.style.setProperty('--base-font', size + 'px');
     }
 
-    // Default seeded mid-morning queue so demo looks realistic immediately
     const DEFAULT_TOKENS = [
-      { no: 10, issued: "09:40 AM", timeIn: "10:05 AM", status: "done" },
-      { no: 11, issued: "09:48 AM", timeIn: "10:12 AM", status: "done" },
-      { no: 12, issued: "09:55 AM", timeIn: "10:18 AM", status: "inside" },
-      { no: 13, issued: "10:02 AM", timeIn: "-", status: "waiting" },
-      { no: 14, issued: "10:10 AM", timeIn: "-", status: "waiting" },
-      { no: 15, issued: "10:16 AM", timeIn: "-", status: "waiting" }
+      { no: 10, issued: "09:40 AM", timeIn: "10:05 AM", status: "done", note: "" },
+      { no: 11, issued: "09:48 AM", timeIn: "10:12 AM", status: "done", note: "" },
+      { no: 12, issued: "09:55 AM", timeIn: "10:18 AM", status: "inside", note: "" },
+      { no: 13, issued: "10:02 AM", timeIn: "-", status: "waiting", note: "" },
+      { no: 14, issued: "10:10 AM", timeIn: "-", status: "waiting", note: "" },
+      { no: 15, issued: "10:16 AM", timeIn: "-", status: "waiting", note: "" },
+      { no: 16, issued: "10:21 AM", timeIn: "-", status: "waiting", note: "" },
+      { no: 17, issued: "10:25 AM", timeIn: "-", status: "waiting", note: "" },
+      { no: 18, issued: "10:30 AM", timeIn: "-", status: "waiting", note: "" }
     ];
 
     let doctorPresent = true;
-    let tokens = JSON.parse(localStorage.getItem('swasthyasetu_tokens')) || JSON.parse(JSON.stringify(DEFAULT_TOKENS));
+    let tokens = [];
+
+    function getActiveClinicId() {
+      return document.getElementById("clinic-select").value;
+    }
+
+    function initClinicDropdown() {
+      const sel = document.getElementById("clinic-select");
+      const partnerDocs = DOCTORS.filter(d => d.isPartner);
+      sel.innerHTML = partnerDocs.map(d =>
+        `<option value="${d.queueId}">${d.clinic} (${d.name})</option>`
+      ).join("");
+    }
+
+    function loadClinicQueue() {
+      const qId = getActiveClinicId();
+      const saved = JSON.parse(localStorage.getItem(`swasthya_tokens_${qId}`) || "null");
+      tokens = saved || JSON.parse(JSON.stringify(DEFAULT_TOKENS));
+
+      const savedDelay = Number(localStorage.getItem(`swasthya_delay_${qId}`) || "0");
+      document.getElementById("doctor-delay").value = savedDelay;
+
+      const savedPenalty = Number(localStorage.getItem("swasthya_penalty_skip") || "5");
+      document.getElementById("penalty-skip").value = savedPenalty;
+
+      renderRegister();
+    }
 
     function saveTokens() {
-      localStorage.setItem('swasthyasetu_tokens', JSON.stringify(tokens));
+      const qId = getActiveClinicId();
+      localStorage.setItem(`swasthya_tokens_${qId}`, JSON.stringify(tokens));
+      localStorage.setItem(`swasthya_last_update_${qId}`, String(Date.now()));
+    }
+
+    function saveDoctorDelay() {
+      const qId = getActiveClinicId();
+      const mins = Math.max(0, Number(document.getElementById("doctor-delay").value || "0"));
+      localStorage.setItem(`swasthya_delay_${qId}`, String(mins));
+      localStorage.setItem(`swasthya_last_update_${qId}`, String(Date.now()));
+      renderRegister();
+      alert(`Updated! Customer view now reflects +${mins} mins doctor delay.`);
+    }
+
+    function savePenaltySetting() {
+      const val = Math.max(1, Number(document.getElementById("penalty-skip").value || "5"));
+      localStorage.setItem("swasthya_penalty_skip", String(val));
     }
 
     function getCurrentTimeStr() {
-      const now = new Date();
-      return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
-    // Action 1: Add Walk-In in 1 Tap
     function addWalkIn() {
       if (!doctorPresent) {
-        alert("Doctor is marked ABSENT today. Toggle doctor status to Present first.");
+        alert("Doctor is marked ABSENT today.");
         return;
       }
-      const lastNo = tokens.length > 0 ? tokens[tokens.length - 1].no : 0;
+      const maxNo = tokens.length > 0 ? Math.max(...tokens.map(t => t.no)) : 0;
       tokens.push({
-        no: lastNo + 1,
+        no: maxNo + 1,
         issued: getCurrentTimeStr(),
         timeIn: "-",
-        status: "waiting"
+        status: "waiting",
+        note: ""
       });
       saveTokens();
       renderRegister();
     }
 
-    // Action 2: Tap [ In ] on a Token -> Auto-completes the previous "inside" patient
     function markIn(tokenNo) {
       if (!doctorPresent) {
         alert("Doctor is marked ABSENT today.");
@@ -319,19 +323,56 @@ function saveTokens() {
       }
       const nowStr = getCurrentTimeStr();
       tokens = tokens.map(t => {
-        if (t.status === "inside") {
-          return { ...t, status: "done" };
-        }
-        if (t.no === tokenNo) {
-          return { ...t, status: "inside", timeIn: nowStr };
-        }
+        if (t.status === "inside") return { ...t, status: "done" };
+        if (t.no === tokenNo) return { ...t, status: "inside", timeIn: nowStr };
         return t;
       });
       saveTokens();
       renderRegister();
     }
 
-    // Morning Check-In Toggle (Doctor Absent Failsafe)
+    // Mark patient absent when their turn arrives and they aren't present
+    function markAbsent(tokenNo) {
+      tokens = tokens.map(t =>
+        t.no === tokenNo ? { ...t, status: "absent", note: "Missed turn (Absent)" } : t
+      );
+      saveTokens();
+      renderRegister();
+    }
+
+    // Smart Re-Queue: Priority (Next) for Elderly/Child/Suffering vs. Penalty Wait (N patients) for General Adult
+    function requeueAbsent(tokenNo) {
+      const penaltyCount = Math.max(1, Number(document.getElementById("penalty-skip").value || "5"));
+      const isVulnerable = confirm(
+        `Token #${tokenNo} returned after missing turn.\n\n` +
+        `Click OK if patient is ELDERLY, LITTLE CHILD, or SUFFERING (Allowed NEXT immediately).\n` +
+        `Click Cancel for GENERAL ADULT (Penalty: Wait ${penaltyCount} patients in queue).`
+      );
+
+      const idx = tokens.findIndex(t => t.no === tokenNo);
+      if (idx === -1) return;
+
+      const [patient] = tokens.splice(idx, 1);
+      patient.status = "waiting";
+
+      // Find index right after currently "inside" patient (or first waiting slot)
+      const insideIdx = tokens.findIndex(t => t.status === "inside");
+      const baseInsertIdx = insideIdx !== -1 ? insideIdx + 1 : tokens.findIndex(t => t.status === "waiting");
+      const startPos = baseInsertIdx === -1 ? tokens.length : baseInsertIdx;
+
+      if (isVulnerable) {
+        patient.note = "Priority Re-Entry (Elderly/Child/Suffering — Next)";
+        tokens.splice(startPos, 0, patient);
+      } else {
+        patient.note = `Late Penalty (+${penaltyCount} patients wait)`;
+        const targetPos = Math.min(tokens.length, startPos + penaltyCount);
+        tokens.splice(targetPos, 0, patient);
+      }
+
+      saveTokens();
+      renderRegister();
+    }
+
     function toggleDoctorStatus() {
       doctorPresent = !doctorPresent;
       const bar = document.getElementById('doctor-status-bar');
@@ -346,20 +387,22 @@ function saveTokens() {
       }
     }
 
-    // Render Queue & Live Stats
     function renderRegister() {
       const listEl = document.getElementById('token-list');
+      const qId = getActiveClinicId();
+      const doc = DOCTORS.find(d => d.queueId === qId) || DOCTORS[0];
+      const delayMins = Number(document.getElementById("doctor-delay").value || "0");
+      const routineMins = doc.routineMinsPerPatient || 5;
 
-      // Update Top Counters
       const insideTok = tokens.find(t => t.status === "inside");
       const waitingCount = tokens.filter(t => t.status === "waiting").length;
-      const doneCount = tokens.filter(t => t.status === "done").length + 9; // +9 earlier morning tokens
+      const absentCount = tokens.filter(t => t.status === "absent").length;
 
       document.getElementById('stat-ongoing').innerText = insideTok ? `#${insideTok.no}` : "None";
       document.getElementById('stat-waiting').innerText = waitingCount;
-      document.getElementById('stat-done').innerText = doneCount;
+      document.getElementById('stat-absent').innerText = absentCount;
+      document.getElementById('stat-next-wait').innerText = `~${routineMins + delayMins}m`;
 
-      // Render Rows (Show active & recent tokens clearly)
       listEl.innerHTML = tokens.map(t => {
         let rowClass = "token-row";
         let actionHtml = "";
@@ -370,8 +413,16 @@ function saveTokens() {
         } else if (t.status === "done") {
           rowClass += " is-done";
           actionHtml = `<span class="pill-done">✓ Done</span>`;
+        } else if (t.status === "absent") {
+          rowClass += " is-absent";
+          actionHtml = `<button class="requeue-btn" onclick="requeueAbsent(${t.no})">[ Re-Queue Returned Patient ]</button>`;
         } else {
-          actionHtml = `<button class="in-btn" onclick="markIn(${t.no})">[ In ]</button>`;
+          actionHtml = `
+            <div class="row-btns">
+              <button class="absent-btn" onclick="markAbsent(${t.no})">[ Absent ]</button>
+              <button class="in-btn" onclick="markIn(${t.no})">[ In ]</button>
+            </div>
+          `;
         }
 
         return `
@@ -379,8 +430,8 @@ function saveTokens() {
             <div style="display:flex; align-items:center; gap:14px;">
               <div class="token-id">#${t.no}</div>
               <div class="token-meta">
-                <div><strong>Issued:</strong> ${t.issued}</div>
-                <div><strong>Entered Room:</strong> ${t.timeIn}</div>
+                <div><strong>Issued:</strong> ${t.issued} &nbsp;|&nbsp; <strong>Entered:</strong> ${t.timeIn}</div>
+                ${t.note ? `<div style="color:#9b2c2c; font-weight:600;">${t.note}</div>` : ""}
               </div>
             </div>
             <div>${actionHtml}</div>
@@ -389,22 +440,18 @@ function saveTokens() {
       }).join('');
     }
 
-    // Export Anonymized CSV File
     function exportCSV() {
-      const clinicName = document.getElementById('clinic-select').value;
-      let csvContent = "Clinic,Token_No,Time_Issued,Time_In,Status,PII_Stored\n";
-
+      const qId = getActiveClinicId();
+      let csvContent = "Clinic_ID,Token_No,Time_Issued,Time_In,Status,Queue_Note,PII_Stored\n";
       tokens.forEach(t => {
-        csvContent += `"${clinicName}",${t.no},"${t.issued}","${t.timeIn}","${t.status.toUpperCase()}","NONE"\n`;
+        csvContent += `"${qId}",${t.no},"${t.issued}","${t.timeIn}","${t.status.toUpperCase()}","${t.note || ""}","NONE"\n`;
       });
 
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      const today = new Date().toISOString().slice(0, 10);
-
       link.setAttribute("href", url);
-      link.setAttribute("download", `SwasthyaSetu_ZeroPII_Log_${today}.csv`);
+      link.setAttribute("download", `SwasthyaSetu_ZeroPII_${qId}_${new Date().toISOString().slice(0, 10)}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -416,7 +463,10 @@ function saveTokens() {
       renderRegister();
     }
 
-    window.onload = renderRegister;
+    window.onload = function () {
+      initClinicDropdown();
+      loadClinicQueue();
+    };
   </script>
 </body>
 </html>
