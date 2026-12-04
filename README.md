@@ -42,7 +42,7 @@ Our core mission is to achieve four measurable outcomes for every rural househol
 ### Pillar 2: Zero-Friction Compounder Register & Live Token Tracker
 * **Replaces the Ruled Paper Copy:** Rural compounders do not have time to type patient names or upload spreadsheets. Our app gives them a dead-simple digital register with just two actions:
   * **`[ + Add Walk-In ]`:** 1 tap assigns the next token number in 1 second (zero typing).
-  * **`[ In ]` Toggle:** Placed next to each token number. When Token `#13` walks into the doctor's room, tapping **`[ In ]`** automatically marks `#12` as finished—handling out-of-order patients naturally.
+  * **`[ In ]` Toggle & Delay Reporting:** Placed next to each token number. When Token `#13` walks into the doctor's room, tapping **`[ In ]`** automatically marks `#12` as finished—handling out-of-order patients naturally,and lets staff broadcast live delay alerts (e.g., *Doctor delayed by 20 mins*)
 * **3-Number Patient Tracker:** On the villager's phone, the screen shows only three clear numbers: **Ongoing Token (`#12`)**, **Your Token (`#18`)**, and **Estimated Wait Band (`~30–35 mins`)**.
 * **Privacy-Safe Daily Summary:** At the end of the day, the compounder gets a 1-tap visual shift summary and an **`[ Export CSV ]`** option. **Zero patient names or phone numbers are stored**—only anonymized token counts and wait times, protecting both patient privacy and doctor comfort.
 
@@ -52,7 +52,7 @@ Our core mission is to achieve four measurable outcomes for every rural househol
 
 ### Pillar 4: Block Crowd Redirection & Camp Noticeboard
 * **Active Overflow Redirection:** When a partner chamber's live queue exceeds a heavy-rush threshold (e.g., >90 minutes wait), the app flags it as **"Heavy Rush Today"** and gently guides new incoming patients to the next nearest verified chamber with a shorter wait.
-* **1-Click Rural Camp Posters:** Features a live noticeboard of upcoming free health camps and visiting specialists, with a **1-click local-language poster generator** that ASHA workers and Panchayat members can download and share locally.
+* **Rural Camp Announcements:** Features a live noticeboard of upcoming free health camps and visiting specialists.
 
 ---
 
@@ -87,6 +87,17 @@ We start lean with a zero-cost, reliable setup for initial screening, and progre
 * **Tech:** Dedicated Android app wrapper, vernacular voice assistant (speak-to-route), **"Snap Prescription"** camera reader for instant lab matching, automated WhatsApp/SMS 48-hour village camp broadcasts, and integration with government ABDM hospital token systems.
 
 ---
+```text
+MediRoute/
+├── index.html       # Home: District/locality selector, symptom triage, 108 emergency bypass & doctor router
+├── queue.html       # Patient View: Live token status, doctor delay banners & estimated wait bands
+├── labs.html        # Lab Finder: Distance-sorted pathology labs, test pricing, cutoffs & 1-tap calls
+├── camps.html       # Outreach Noticeboard: District-filtered free medical camps & required documents
+├── assistant.html   # Guided Helper: Plain-language symptom-to-specialist & lab-prep assistant
+├── register.html    # Staff Portal (PIN-gated): Compounder walk-in token issuer, [In] toggle & CSV export
+├── data.js          # Centralized Dataset: Districts, localities, clinics, queue state, labs & camps
+├── style.css        # Unified Design System: Responsive layout, accessibility font scaling & SVG logo styles
+└── README.md        # System documentation, architecture flowchart & engineering roadmap
 
 ## 6. Complete End-to-End System Flowchart
 
@@ -96,81 +107,96 @@ We start lean with a zero-cost, reliable setup for initial screening, and progre
 ================================================================================
 
   [ START: VILLAGER OR ASHA WORKER OPENS WEB APP ]
+  • Sets Global Text Size (+A / A / -A) & Selects District (saved in localStorage)
                          │
-       ┌─────────────────┴──────────────────────────────┐
-       ▼                                                ▼
-(A) BEFORE DOCTOR VISIT                         (B) AFTER DOCTOR VISIT
-Enters: Symptom + Village + Card/Budget         Opens "Find a Lab" Tab or Chatbot
-       │                                                │
-       ▼                                                ▼
-┌──────────────────────────────┐                Taps Quick Test Chips
-│   EMERGENCY RED-FLAG CHECK   │                (Sugar, CBC, Thyroid, ECG, etc.)
-└──────┬───────────────┬───────┘                        │
-  YES  │               │  NO                            ▼
-       ▼               ▼                        Matches Nearby Verified Labs
-[ FLASH 108 ]   Filters Verified Only           (Ranked by distance from chamber)
-[ AMBULANCE ]   (MBBS/MD/BAMS + Camps)                  │
-[ & 24x7 ER ]          │                                ▼
-                       ▼                        ┌──────────────────────────────┐
-                Checks Clinic Queue Status      │     LAB RESULT CARD          │
-                ┌──────┴──────────────┐         │ • Address & Landmark         │
-                ▼                     ▼         │ • 1-Tap Phone Call Button    │
-         [Partner Clinic]     [Non-Partner]     │ • Exact Test Price           │
-         Live Token Queue     Usual Wait Badge  │ • Fasting / Cutoff Alert     │
-         (From Compounder)    (Past Feedback)   └──────────────────────────────┘
-                │                     │
-                ▼                     │
-       Is Queue > 90 Mins?            │
-        ├── YES ──► Redirect to next  │
-        │           nearest clinic    │
-        └── NO ◄──────────────────────┘
-                │
-                ▼
-┌─────────────────────────────────────────┐
-│  OUTPUT: "BRING THIS" READINESS SLIP    │
-│  1. Docs (Aadhaar / Swasthya Sathi)     │
-│  2. Prep (Fasting / Old Reports)        │
-│  3. Exact Fee + Live/Usual Wait Time    │
-│  [ Saved Offline on Phone ]             │
-└──────────────────┬──────────────────────┘
-                   │
-                   ▼
-   [ PATIENT / ASHA TRACKS LIVE QUEUE ]
-   Shows: Ongoing (#12) | Yours (#18) | Wait (~30m)
-                   ▲
-                   │ (Live Sync — Falls back to "Usual Wait"
-                   │  if paused for >20 mins)
-┌──────────────────┴───────────────────────────────────────────────────────────┐
-│                 (C) COMPOUNDER'S DIGITAL REGISTER (CLINIC SIDE)              │
-│  1. Morning Ping: Confirms "Doctor Available Today? Yes/No"                  │
+       ┌─────────────────┼──────────────────────┬───────────────────────┐
+       ▼                 ▼                      ▼                       ▼
+(A) FIND DOCTOR     (B) WAITING LINE       (C) FIND A LAB          (D) FREE CAMPS
+  (index.html)        (queue.html)           (labs.html)             (camps.html)
+       │                 │                      │                       │
+       ▼                 │                      ▼                       ▼
+Enters Locality,         │               Selects Locality &      Selects Locality;
+Symptom & Budget         │               Prescribed Test         Sorts Govt/NGO Camps
+       │                 │               (Sugar, CBC, ECG…)      by Village Distance
+       ▼                 │                      │                       │
+┌──────────────┐         │                      ▼                       ▼
+│ RED-FLAG /   │         │               ┌──────────────┐        ┌──────────────┐
+│ EMERGENCY?   │         │               │ LAB CARD     │        │ CAMP CARD    │
+└──┬────────┬──┘         │               │ • Distance   │        │ • Date/Time  │
+YES│        │NO          │               │ • Landmark   │        │ • Services   │
+   ▼        ▼            │               │ • Exact Cost │        │ • Bring Docs │
+[ 108 ]  Filters         │               │ • 1-Tap Call │        └──────────────┘
+[ALERT]  Verified Docs   │               └──────────────┘
+         (MBBS/MD/BAMS)  │
+            │            │        ┌────────────────────────────────────────────┐
+            ▼            │        │ (E) AI SYMPTOM HELPER (assistant.html)     │
+    Checks Queue &       │        │ • Plain-language guidance for unclear      │
+    Overflow Status      │        │   symptoms & pre-visit lab preparation     │
+            │            │        └────────────────────────────────────────────┘
+            ▼            │
+┌─────────────────────┐  │
+│ DOCTOR ROUTE CARD   │  │
+│ • Fee & Qualifications │
+│ • Required Docs/Prep│  │
+│ • Live/Usual Wait   │──┘
+└─────────────────────┘
+            ▲
+            │  (State Sync: Currently localStorage; Next: Firebase Realtime DB)
+┌───────────┴──────────────────────────────────────────────────────────────────┐
+│               (F) COMPOUNDER DIGITAL REGISTER (register.html)                │
+│  1. Access Gate: Bottom-corner [Staff Login] PIN check (sessionStorage)      │
 │  2. [ + Add Walk-In ]: 1 tap issues next token (Zero typing, Zero PII)       │
-│  3. [ In ] Toggle: Tapping [In] on #13 marks #12 Done & updates live ETAs    │
-│  4. End of Day: 1-Tap Visual Summary + [ Export CSV ]                        │
-│  5. Midnight Loop: Anonymized wait times auto-update future rush predictions │
+│  3. [ In ] Toggle & Delay Flag: Updates active token & broadcasts wait alert │
+│  4. Shift Wrap-Up: Anonymized daily summary + [ Export CSV ]                 │
 └──────────────────────────────────────────────────────────────────────────────┘
 
-┌──────────────────────────────────────────────────────────────────────────────┐
-│                 (D) RURAL CAMP NOTICEBOARD (BLOCK-WIDE)                      │
-│  • Lists upcoming Free Govt & Private Hospital Health Camps                  │
-│  • 1-Click Local-Language Poster Generator ──► Shared by ASHA / Panchayats   │
-└──────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 7. Open Questions & Feedback Log
+## Open Questions & Feedback Log
 
 > **Team & Reviewers:** Please check off finalized decisions or add your comments below.
 
 ### Pending Decisions
 - [ ] **Final Project Name:** Keep *MediRoute* or finalize an alternative?
-- [ ] **Target Pilot Block:** Confirm the exact rural block & district (West Bengal / Bihar / Jharkhand) for Stage 1 data grounding.
+- [ ] **Target Pilot Block:** Confirm the exact rural block & district 
 - [ ] **Primary Language for Demo:** Bengali, Hindi, or Bilingual toggle?
 - [ ] **Initial Test Chip List:** Finalize the top 15–20 pathology tests to seed in the Lab Finder.
 
-### Reviewer Comments & Suggested Revisions
+###  7. Expected Improvements.
+Collaborators are welcome to pick up any of the modular tasks below—each is scoped cleanly so contributors can ship practical improvements without over-engineering:
 
-| Date | Reviewer Name | Section | Suggestion / Concern | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| *YYYY-MM-DD* | *Name* | *e.g., Pillar 2* | *Add your feedback here...* | *Open* |
-| | | | | |
+**Real-Time Multi-Device Queue Sync (Firebase Realtime Database)**
+
+Goal: Sync live tokens and doctor delay updates across compounder and patient devices in real time while keeping static clinic/lab data local.
+
+Rquirement: Frontend/full-stack contributors comfortable with event listeners and state synchronization.
+
+**Offline Caching & Installable PWA (manifest.json + Service Worker)**
+
+Goal: Cache static assets and recent clinic/camp data so users on unstable rural networks can still open key screens and readiness details offline.
+
+Rquirements: web reliability, caching strategies, and mobile UX.
+
+**Safer Staff Authentication & Role Boundaries**
+
+Goal: Replace the client-side demo PIN gate with proper staff login and database write restrictions so patients stay strictly read-only while authorized staff update queues.
+
+Rquirements: familiarity with auth flows and access control basics.
+
+**Smarter Wait-Time Math & Queue Edge Cases**
+
+Goal: Compute rolling average consultation times from recent token transitions (combined with doctor delay flags) and add clean handling for skipped/no-show tokens.
+
+Rquirements: practical data logic and edge-case testing.
+
+**Bilingual UI (Bengali / English) & District Data Expansion**
+
+Goal: Add a lightweight language toggle for key labels/instructions and expand verified district clinic, lab, and camp entries in data.js.
+
+Rquirements: Local contributors, translators, and domain researchers familiar with district healthcare facilities.
+
+## Open Questions & Feedback Log
+
+> **Team & Reviewers:** Feel free to add your comments below.
