@@ -1,4 +1,4 @@
-# SwasthyaSetu — Project Leaflet & Collaborative Draft
+# MediRoute — Project Leaflet & Collaborative Draft
 
 > **Status:** Open Draft (Open for Team Revision & Feedback)  
 > **Initiative:** Seva First Innovation Challenge (SFIC) 2026 — Healthcare Theme  
@@ -11,7 +11,7 @@
 
 In rural and semi-urban India, healthcare access often breaks down not because doctors do not exist, but because **information, timing, and preparation are completely disconnected**.
 
-**SwasthyaSetu** is a lightweight, mobile-friendly web application (PWA) designed to organize the entire healthcare journey of a rural block under one roof. Instead of acting as a simple urban booking directory, it connects **verified private doctor chambers, public PHCs, pathology labs, and free outreach health camps** into one coordinated network.
+**MediRoute** is a lightweight, mobile-friendly web application (PWA) designed to organize the entire healthcare journey of a rural block under one roof. Instead of acting as a simple urban booking directory, it connects **verified private doctor chambers, public PHCs, pathology labs, and free outreach health camps** into one coordinated network.
 
 Our core mission is to achieve four measurable outcomes for every rural household:
 
@@ -31,7 +31,7 @@ Our core mission is to achieve four measurable outcomes for every rural househol
 
 ---
 
-## 3. How SwasthyaSetu Works (The 4 Core Pillars)
+## 3. How MediRoute Works (The 4 Core Pillars)
 
 ### Pillar 1: Pre-Visit Doctor & Camp Router (With "Bring This" Slip)
 * **Simple Guided Entry:** A villager—or a local **ASHA worker** on their behalf—opens the web app and enters their **Symptom, Village, and Budget/Health Card** (`Swasthya Sathi`, `Ayushman PM-JAY`, or `Cash`).
@@ -58,7 +58,7 @@ Our core mission is to achieve four measurable outcomes for every rural househol
 
 ## 4. Built-In Safeguards (Designed for Rural Reality)
 
-| Real-World Challenge | How SwasthyaSetu Handles It Automatically |
+| Real-World Challenge | How MediRoute Handles It Automatically |
 | :--- | :--- |
 | **Compounder gets busy & stops tapping `[ In ]`** | **20-Minute Automatic Fallback:** If the live counter pauses for 20 minutes, the app seamlessly switches from *"Live Token ETA"* to *"Usual Wait Time"* based on past crowd patterns—never showing a frozen or false timer. |
 | **Small clinics don't want to use any software** | **Works Without Clinic Software:** Non-partner chambers still display reliable *"Best Time to Visit"* badges built from quick 3-tap post-visit patient feedback and local *haat*-day rush patterns. |
@@ -92,7 +92,7 @@ We start lean with a zero-cost, reliable setup for initial screening, and progre
 
 ```text
 ================================================================================
-                     SWASTHYASETU — COMPLETE SYSTEM FLOW
+                     MediRoute — COMPLETE SYSTEM FLOW
 ================================================================================
 
   [ START: VILLAGER OR ASHA WORKER OPENS WEB APP ]
@@ -163,7 +163,7 @@ Enters: Symptom + Village + Card/Budget         Opens "Find a Lab" Tab or Chatbo
 > **Team & Reviewers:** Please check off finalized decisions or add your comments below.
 
 ### Pending Decisions
-- [ ] **Final Project Name:** Keep *SwasthyaSetu* or finalize an alternative?
+- [ ] **Final Project Name:** Keep *MediRoute* or finalize an alternative?
 - [ ] **Target Pilot Block:** Confirm the exact rural block & district (West Bengal / Bihar / Jharkhand) for Stage 1 data grounding.
 - [ ] **Primary Language for Demo:** Bengali, Hindi, or Bilingual toggle?
 - [ ] **Initial Test Chip List:** Finalize the top 15–20 pathology tests to seed in the Lab Finder.

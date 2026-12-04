@@ -1,5 +1,5 @@
 // =========================================
-// SWASTHYASETU MASTER DATA (STAGE 1 PROTOTYPE)
+// MediRoute MASTER DATA (STAGE 1 PROTOTYPE)
 // =========================================
 
 const DISTRICTS = {
