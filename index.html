@@ -6,12 +6,8 @@
   <title>SwasthyaSetu — Rural Healthcare Router</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    .clinic-clickable {
-      cursor: pointer;
-    }
-    .clinic-clickable:hover {
-      border-color: var(--navy);
-    }
+    .clinic-clickable { cursor: pointer; }
+    .clinic-clickable:hover { border-color: var(--navy); }
     .staff-corner {
       position: fixed;
       right: 14px;
@@ -26,10 +22,7 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       cursor: pointer;
     }
-    .staff-corner:hover {
-      border-color: var(--navy);
-      color: var(--navy);
-    }
+    .staff-corner:hover { border-color: var(--navy); color: var(--navy); }
   </style>
 </head>
 <body>
@@ -47,6 +40,19 @@
     </div>
   </div>
 
+  <!-- 1B. DISTRICT SELECTOR BAR (Right below Text Size) -->
+  <div class="district-bar">
+    <div class="container district-inner">
+      <div class="district-select-wrap">
+        <label for="district-select">📍 District:</label>
+        <select id="district-select" onchange="onDistrictChange()"></select>
+      </div>
+      <a href="assistant.html" style="color:var(--navy); font-weight:700; text-decoration:none; font-size:0.88rem;">
+        🤖 Not sure which doctor? Ask AI Symptom Assistant →
+      </a>
+    </div>
+  </div>
+
   <!-- 2. BRAND HEADER -->
   <header class="site-header">
     <div class="container brand-wrap">
@@ -58,7 +64,7 @@
     </div>
   </header>
 
-  <!-- 3. NAVY NAVIGATION BAR (Patient-Facing Links Only) -->
+  <!-- 3. NAVY NAVIGATION BAR -->
   <nav class="main-nav">
     <div class="container">
       <ul class="nav-links">
@@ -73,7 +79,7 @@
   <!-- 4. CAMP ANNOUNCEMENT BAR -->
   <div class="notice-bar">
     <div class="container">
-      📢 Free Eye & Sugar Checkup Camp this Sunday (9 AM – 2 PM) at Block Panchayat Ground — <a href="camps.html" style="color:#9c4221; font-weight:700;">View Poster</a>
+      📢 Free Eye & Sugar Checkup Camp this Sunday (9 AM – 2 PM) at Block Panchayat Ground — <a href="camps.html" style="color:#9c4221; font-weight:700;">View Camps</a>
     </div>
   </div>
 
@@ -81,38 +87,34 @@
   <section class="hero">
     <div class="container">
       <h1>Find a Verified Doctor Without Wasting a Trip</h1>
-      <p>Browse active hospitals & clinics near your village below, tap any clinic to open its waiting line, or enter your symptom for a tailored recommendation.</p>
+      <p>Select your District & Locality to narrow down chambers near you, call clinic helplines directly, or use our AI Symptom Assistant for specialization guidance.</p>
       <div class="btn-row">
         <a href="#router-form" class="btn btn-orange">Get Recommendation</a>
-        <a href="labs.html" class="btn btn-outline">Already Saw a Doctor? Find a Lab</a>
+        <a href="assistant.html" class="btn btn-outline">🤖 AI Symptom & Service Assistant</a>
       </div>
     </div>
   </section>
 
   <!-- 6. PRE-VISIT ROUTER + ACTIVE LIST -->
   <main class="container section" id="router-form">
-    <h2 class="section-title">Step 1: Enter Patient Details (Optional for Browsing)</h2>
+    <h2 class="section-title">Step 1: Narrow Down by Locality & Symptom</h2>
 
     <div class="card">
       <div class="form-grid">
         <div>
-          <label for="village">Your Village / Address</label>
-          <select id="village" onchange="renderDefaultList()">
-            <option value="Rampur">Rampur</option>
-            <option value="Keshavpur">Keshavpur</option>
-            <option value="Block Chowk">Block Chowk</option>
-            <option value="Station Para">Station Para</option>
-          </select>
+          <label for="village">Locality / Chamber Area</label>
+          <select id="village" onchange="renderDefaultList()"></select>
         </div>
 
         <div>
           <label for="symptom">Main Symptom / Need</label>
           <select id="symptom">
-            <option value="">-- Select Symptom for Recommendation --</option>
+            <option value="">-- Select Symptom for 3-Level Recommendation --</option>
             <option value="Fever / Cold / Body Ache">Fever / Cold / Body Ache</option>
             <option value="High BP / Diabetes Check">High BP / Diabetes Check</option>
             <option value="Child Fever / Vaccination">Child Fever / Vaccination</option>
             <option value="Stomach Pain / Acidity">Stomach Pain / Acidity</option>
+            <option value="Bone / Joint / Back Pain">Bone / Joint / Back Pain</option>
             <option value="Chest Pain / Breathing Trouble">⚠️ Chest Pain / Breathing Trouble</option>
             <option value="Heavy Bleeding / Accident">⚠️ Heavy Bleeding / Accident</option>
             <option value="Sudden Weakness / Stroke Signs">⚠️ Sudden Weakness / Stroke Signs</option>
@@ -129,7 +131,7 @@
         </div>
       </div>
 
-      <button class="btn btn-orange btn-full" onclick="findDoctor()">Highlight Best Verified Match & Readiness Slip</button>
+      <button class="btn btn-orange btn-full" onclick="findDoctor()">Show 3-Level Recommendations & Readiness Slip</button>
 
       <div id="emergency-result" class="emergency-box hidden">
         <h3>🚨 EMERGENCY DETECTED — DO NOT WAIT IN A CLINIC QUEUE</h3>
@@ -138,9 +140,11 @@
       </div>
     </div>
 
+    <!-- LEVEL 1 (BEST RECOMMENDED) & LEVEL 2 (ALSO CHECK OUT) -->
     <div id="recommended-container" class="hidden"></div>
 
-    <h2 class="section-title" id="list-heading" style="margin-top: 24px;">Active Hospitals & Clinics Near You</h2>
+    <!-- LEVEL 3 (OTHERS IN THE AREA) -->
+    <h2 class="section-title" id="list-heading" style="margin-top: 24px;">Active Hospitals & Clinics in Your Area</h2>
     <div id="active-list"></div>
 
     <h2 class="section-title" style="margin-top: 36px;">SwasthyaSetu Services</h2>
@@ -153,22 +157,21 @@
       <a href="queue.html" class="comp-card">
         <div class="comp-icon">⏱️</div>
         <h4>Waiting Line</h4>
-        <p>Check ongoing token & wait time</p>
+        <p>Check ongoing token, delays & wait time</p>
       </a>
       <a href="labs.html" class="comp-card">
         <div class="comp-icon">🧪</div>
         <h4>Post-Visit Lab Finder</h4>
-        <p>Find nearby tests, prices & 1-tap call</p>
+        <p>Find nearby tests, prices & home collection</p>
       </a>
-      <a href="camps.html" class="comp-card">
-        <div class="comp-icon">⛺</div>
-        <h4>Free Health Camps</h4>
-        <p>Upcoming camps & 1-click posters</p>
+      <a href="assistant.html" class="comp-card">
+        <div class="comp-icon">🤖</div>
+        <h4>AI Symptom Assistant</h4>
+        <p>Symptom detection & specialization guide</p>
       </a>
     </div>
   </main>
 
-  <!-- Minimized Corner Staff Login Trigger -->
   <button class="staff-corner" onclick="openStaffLogin()">🔒 Staff Login</button>
 
   <footer class="site-footer">
@@ -198,15 +201,73 @@
       window.location.href = `queue.html?clinic=${encodeURIComponent(queueId)}`;
     }
 
-    function getSortedClinics(village) {
-      return [...DOCTORS].sort((a, b) => a.distances[village] - b.distances[village]);
+    // Reads live delay & queue metrics set by Staff in register.html
+    function getClinicLiveMetrics(doc) {
+      const delayMins = Number(localStorage.getItem(`swasthya_delay_${doc.queueId}`) || "0");
+      const savedTokens = JSON.parse(localStorage.getItem(`swasthya_tokens_${doc.queueId}`) || "null");
+
+      if (!doc.isPartner) {
+        return {
+          badgeHtml: `<span class="badge">${doc.waitText}</span>`,
+          waitDisplay: doc.waitText,
+          delayHtml: delayMins > 0 ? `<div class="delay-pill">⏰ Doctor Delayed by ~${delayMins} mins today</div>` : ""
+        };
+      }
+
+      let ongoing = doc.ongoingToken;
+      let waitingCount = Math.max(1, (doc.nextToken || 13) - (doc.ongoingToken || 12));
+
+      if (Array.isArray(savedTokens) && savedTokens.length > 0) {
+        const insideTok = savedTokens.find(t => t.status === "inside");
+        ongoing = insideTok ? insideTok.no : ongoing;
+        waitingCount = savedTokens.filter(t => t.status === "waiting").length;
+      }
+
+      const routineBase = waitingCount * (doc.routineMinsPerPatient || 5);
+      const totalWait = routineBase + delayMins;
+      const waitDisplay = delayMins > 0
+        ? `~${totalWait} mins (${routineBase}m queue + ${delayMins}m doctor delay)`
+        : `~${routineBase}–${routineBase + 5} mins (Live Token)`;
+
+      return {
+        badgeHtml: `<span class="badge badge-live">Live Token: #${ongoing}</span>`,
+        waitDisplay,
+        delayHtml: delayMins > 0 ? `<div class="delay-pill">⏰ Doctor Late by +${delayMins} mins (Routine: ${routineBase}m → Updated: ~${totalWait}m)</div>` : ""
+      };
     }
 
-    function buildNormalCard(doc, village) {
-      const dist = doc.distances[village];
-      const liveText = doc.isPartner
-        ? `<span class="badge badge-live">Live Token: #${doc.ongoingToken}</span>`
-        : `<span class="badge">${doc.waitText}</span>`;
+    function initDistricts() {
+      const distSel = document.getElementById("district-select");
+      const savedDist = localStorage.getItem("swasthya_district") || "Purba Bardhaman";
+      distSel.innerHTML = Object.keys(DISTRICTS).map(d =>
+        `<option value="${d}">${d}</option>`
+      ).join("");
+      distSel.value = DISTRICTS[savedDist] ? savedDist : "Purba Bardhaman";
+      populateLocalities();
+    }
+
+    function populateLocalities() {
+      const dist = document.getElementById("district-select").value;
+      localStorage.setItem("swasthya_district", dist);
+      const areas = DISTRICTS[dist] || [];
+      const areaSel = document.getElementById("village");
+      areaSel.innerHTML = areas.map(a => `<option value="${a}">${a}</option>`).join("");
+    }
+
+    function onDistrictChange() {
+      populateLocalities();
+      renderDefaultList();
+    }
+
+    function getDistrictClinics(district, area) {
+      return DOCTORS
+        .filter(d => d.district === district)
+        .sort((a, b) => (a.distances[area] ?? 99) - (b.distances[area] ?? 99));
+    }
+
+    function buildNormalCard(doc, area) {
+      const dist = doc.distances[area] ?? "—";
+      const metrics = getClinicLiveMetrics(doc);
 
       return `
         <div class="card clinic-clickable" style="margin-bottom: 14px;" onclick="goToWaitingLine('${doc.queueId}')">
@@ -215,33 +276,39 @@
               <span class="badge" style="margin-right:6px;">${doc.type}</span>
               <strong style="color:var(--navy); font-size:1.1rem;">${doc.name}</strong>
             </div>
-            ${liveText}
+            ${metrics.badgeHtml}
           </div>
-          <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:6px;">
-            <strong>${doc.specialty}</strong> • ${doc.clinic} • <strong>${dist} km</strong> from ${village}
+          <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:4px;">
+            <strong>${doc.specialty}</strong> • ${doc.clinic} (${doc.area}) • <strong>${dist} km</strong> from ${area}
           </p>
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.9rem;">
-            <span><strong>Fee:</strong> ${doc.fee} &nbsp;|&nbsp; <strong>Wait:</strong> ${doc.waitText}</span>
-            <a href="queue.html?clinic=${encodeURIComponent(doc.queueId)}" onclick="event.stopPropagation()" style="color:var(--navy); font-weight:700; text-decoration:none;">Open Waiting Line →</a>
+          <p style="font-size:0.9rem;">
+            <strong>Fee:</strong> ${doc.fee} &nbsp;|&nbsp; <strong>Est. Wait:</strong> ${metrics.waitDisplay}
+          </p>
+          ${metrics.delayHtml}
+          <div class="card-actions" onclick="event.stopPropagation()">
+            <a href="tel:${doc.phone}" class="btn btn-outline btn-sm">📞 Call Helpline (${doc.phone})</a>
+            <a href="queue.html?clinic=${encodeURIComponent(doc.queueId)}" class="btn btn-orange btn-sm">Open Waiting Line →</a>
           </div>
         </div>
       `;
     }
 
     function renderDefaultList() {
-      const village = document.getElementById('village').value;
-      const sorted = getSortedClinics(village);
+      const district = document.getElementById("district-select").value;
+      const area = document.getElementById("village").value;
+      const sorted = getDistrictClinics(district, area);
 
       document.getElementById('emergency-result').classList.add('hidden');
       document.getElementById('recommended-container').classList.add('hidden');
-      document.getElementById('list-heading').innerText = `Active Hospitals & Clinics Near ${village}`;
-      document.getElementById('active-list').innerHTML = sorted.map(d => buildNormalCard(d, village)).join('');
+      document.getElementById('list-heading').innerText = `Active Hospitals & Clinics in ${district} (Near ${area})`;
+      document.getElementById('active-list').innerHTML = sorted.map(d => buildNormalCard(d, area)).join('');
     }
 
     function findDoctor() {
-      const village = document.getElementById('village').value;
-      const symptom = document.getElementById('symptom').value;
-      const card = document.getElementById('card').value;
+      const district = document.getElementById("district-select").value;
+      const area = document.getElementById("village").value;
+      const symptom = document.getElementById("symptom").value;
+      const card = document.getElementById("card").value;
 
       const emergencyBox = document.getElementById('emergency-result');
       const recContainer = document.getElementById('recommended-container');
@@ -250,7 +317,7 @@
       recContainer.classList.add('hidden');
 
       if (!symptom) {
-        alert("Please select a symptom to highlight the best recommendation.");
+        alert("Please select a symptom to view 3-level recommendations.");
         return;
       }
 
@@ -259,25 +326,37 @@
         return;
       }
 
-      const sorted = getSortedClinics(village);
-      let best = sorted.find(d => d.symptoms.includes(symptom) && d.acceptsCard.includes(card));
-      if (!best) {
-        best = sorted.find(d => d.symptoms.includes(symptom)) || sorted[0];
-      }
+      const sorted = getDistrictClinics(district, area);
+      const specInfo = SYMPTOM_SPECIALTY_MAP[symptom];
 
-      recContainer.innerHTML = `
-        <div class="slip-box" style="margin-bottom: 24px;">
+      // Level 1: Best Recommended (matches symptom + card/budget first, then closest symptom match)
+      let best = sorted.find(d => d.symptoms.includes(symptom) && d.acceptsCard.includes(card));
+      if (!best) best = sorted.find(d => d.symptoms.includes(symptom)) || sorted[0];
+
+      // Level 2: Also Check Out (second relevant option in the district)
+      const alsoOption = sorted.find(d => d.id !== best.id && d.symptoms.includes(symptom))
+        || sorted.find(d => d.id !== best.id);
+
+      const bestMetrics = getClinicLiveMetrics(best);
+
+      let html = `
+        <div class="slip-box" style="margin-bottom: 18px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <span class="badge" style="background:#2f855a; color:#ffffff;">✅ RECOMMENDED FOR YOU</span>
-            <span class="badge badge-live">${best.waitText}</span>
+            <span class="badge" style="background:#2f855a; color:#ffffff;">1. ✅ BEST RECOMMENDED</span>
+            <span class="badge badge-live">${bestMetrics.waitDisplay}</span>
           </div>
           <h3 style="margin-bottom:4px;">${best.name}</h3>
-          <p style="font-weight:600; margin-bottom:10px;">
-            ${best.type} • ${best.clinic} • ${best.distances[village]} km from ${village}
+          <p style="font-weight:600; margin-bottom:4px;">
+            ${best.type} • ${best.specialty} • ${best.clinic} (${best.distances[area] ?? "—"} km from ${area})
           </p>
-          <div style="margin-bottom:14px;">
-            <a href="queue.html?clinic=${encodeURIComponent(best.queueId)}" class="btn btn-orange">Go to Waiting Line & Token Tracker →</a>
+          ${specInfo ? `<p style="font-size:0.88rem; color:#22543d; margin-bottom:8px;"><strong>Matched Specialization:</strong> ${specInfo.specialization}</p>` : ""}
+          ${bestMetrics.delayHtml}
+
+          <div class="card-actions" style="margin-bottom:14px;">
+            <a href="queue.html?clinic=${encodeURIComponent(best.queueId)}" class="btn btn-orange btn-sm">Go to Waiting Line →</a>
+            <a href="tel:${best.phone}" class="btn btn-outline btn-sm">📞 Call Helpline (${best.phone})</a>
           </div>
+
           <h4 style="color:#22543d; margin-bottom:6px;">📋 "Bring This" Readiness Slip (Saved Offline)</h4>
           <ul class="slip-list">
             <li><strong>1. Documents:</strong> ${best.docsNeeded}</li>
@@ -286,14 +365,44 @@
           </ul>
         </div>
       `;
+
+      if (alsoOption) {
+        const alsoMetrics = getClinicLiveMetrics(alsoOption);
+        html += `
+          <div class="also-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <span class="badge" style="background:#2b6cb0; color:#ffffff;">2. 💡 ALSO CHECK OUT</span>
+              <span class="badge">${alsoMetrics.waitDisplay}</span>
+            </div>
+            <h3 style="color:var(--navy); margin-bottom:4px;">${alsoOption.name}</h3>
+            <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:6px;">
+              ${alsoOption.type} • ${alsoOption.specialty} • ${alsoOption.clinic} (${alsoOption.distances[area] ?? "—"} km from ${area}) • <strong>Fee:</strong> ${alsoOption.fee}
+            </p>
+            ${alsoMetrics.delayHtml}
+            <div class="card-actions">
+              <a href="queue.html?clinic=${encodeURIComponent(alsoOption.queueId)}" class="btn btn-orange btn-sm">Check Waiting Line →</a>
+              <a href="tel:${alsoOption.phone}" class="btn btn-outline btn-sm">📞 Call Helpline (${alsoOption.phone})</a>
+            </div>
+          </div>
+        `;
+      }
+
+      recContainer.innerHTML = html;
       recContainer.classList.remove('hidden');
 
-      const others = sorted.filter(d => d.id !== best.id);
-      document.getElementById('list-heading').innerText = `Other Active Hospitals & Clinics Near ${village}`;
-      document.getElementById('active-list').innerHTML = others.map(d => buildNormalCard(d, village)).join('');
+      // Level 3: Others in the Area
+      const shownIds = [best.id, alsoOption ? alsoOption.id : null];
+      const others = sorted.filter(d => !shownIds.includes(d.id));
+      document.getElementById('list-heading').innerText = `3. Others in ${district} (Sorted by Distance from ${area})`;
+      document.getElementById('active-list').innerHTML = others.length > 0
+        ? others.map(d => buildNormalCard(d, area)).join('')
+        : `<div class="card"><p>All active clinics for ${district} are shown in the recommendations above.</p></div>`;
     }
 
-    window.onload = renderDefaultList;
+    window.onload = function () {
+      initDistricts();
+      renderDefaultList();
+    };
   </script>
 </body>
 </html>

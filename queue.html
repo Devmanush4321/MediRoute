@@ -39,6 +39,32 @@
       color: #7b341e;
       margin-bottom: 14px;
     }
+    .delay-banner {
+      background: #fefcbf;
+      border: 1.5px solid #d69e2e;
+      color: #744210;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .mini-queue-list {
+      margin: 12px 0 16px 0;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .mini-token {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
     .staff-corner {
       position: fixed;
       right: 14px;
@@ -53,10 +79,7 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       cursor: pointer;
     }
-    .staff-corner:hover {
-      border-color: var(--navy);
-      color: var(--navy);
-    }
+    .staff-corner:hover { border-color: var(--navy); color: var(--navy); }
   </style>
 </head>
 <body>
@@ -70,6 +93,16 @@
         <button class="a11y-btn" onclick="changeFont(16)">A</button>
         <button class="a11y-btn" onclick="changeFont(14)">-A</button>
       </div>
+    </div>
+  </div>
+
+  <div class="district-bar">
+    <div class="container district-inner">
+      <div class="district-select-wrap">
+        <label for="district-select">📍 District:</label>
+        <select id="district-select" onchange="onDistrictChange()"></select>
+      </div>
+      <span style="font-size:0.85rem; color:var(--text-muted);">Live Queue & Delay Sync</span>
     </div>
   </div>
 
@@ -108,7 +141,6 @@
     </div>
   </main>
 
-  <!-- Minimized Corner Staff Login Trigger -->
   <button class="staff-corner" onclick="openStaffLogin()">🔒 Staff Login</button>
 
   <footer class="site-footer">
@@ -118,7 +150,7 @@
   <script src="data.js"></script>
   <script>
     const STALE_MINUTES_THRESHOLD = 20;
-    const STAFF_PIN = "1234"; // Simple prototype PIN for staff register access
+    const STAFF_PIN = "1234";
 
     function changeFont(size) {
       document.documentElement.style.setProperty('--base-font', size + 'px');
@@ -140,30 +172,54 @@
       return params.get("clinic");
     }
 
-    function populatePicker() {
+    function initPage() {
+      const distSel = document.getElementById("district-select");
+      const fromUrl = getQueryClinicId();
+      const urlDoc = fromUrl ? DOCTORS.find(d => d.queueId === fromUrl) : null;
+      const initialDist = urlDoc ? urlDoc.district : (localStorage.getItem("swasthya_district") || "Purba Bardhaman");
+
+      distSel.innerHTML = Object.keys(DISTRICTS).map(d => `<option value="${d}">${d}</option>`).join("");
+      distSel.value = DISTRICTS[initialDist] ? initialDist : "Purba Bardhaman";
+
+      populatePicker(fromUrl);
+      renderQueuePage();
+    }
+
+    function onDistrictChange() {
+      localStorage.setItem("swasthya_district", document.getElementById("district-select").value);
+      populatePicker(null);
+      renderQueuePage();
+    }
+
+    function populatePicker(preferredClinicId) {
+      const dist = document.getElementById("district-select").value;
       const picker = document.getElementById("clinic-picker");
-      picker.innerHTML = DOCTORS.map(d =>
-        `<option value="${d.queueId}">${d.clinic} — ${d.name}</option>`
+      const filtered = DOCTORS.filter(d => d.district === dist);
+
+      picker.innerHTML = filtered.map(d =>
+        `<option value="${d.queueId}">${d.clinic} (${d.area}) — ${d.name}</option>`
       ).join("");
 
-      const fromUrl = getQueryClinicId();
-      if (fromUrl && DOCTORS.some(d => d.queueId === fromUrl)) {
-        picker.value = fromUrl;
+      if (preferredClinicId && filtered.some(d => d.queueId === preferredClinicId)) {
+        picker.value = preferredClinicId;
       }
     }
 
     function getLiveQueueState(doc) {
-      // Reads shared register data if compounder updated it in localStorage
-      const savedTokens = JSON.parse(localStorage.getItem("swasthyasetu_tokens") || "null");
-      const lastUpdateTs = Number(localStorage.getItem("swasthyasetu_last_update") || "0");
+      const savedTokens = JSON.parse(localStorage.getItem(`swasthya_tokens_${doc.queueId}`) || "null");
+      const lastUpdateTs = Number(localStorage.getItem(`swasthya_last_update_${doc.queueId}`) || "0");
+      const delayMins = Number(localStorage.getItem(`swasthya_delay_${doc.queueId}`) || "0");
       const minsSinceUpdate = lastUpdateTs ? (Date.now() - lastUpdateTs) / 60000 : 999;
+      const routinePerPatient = doc.routineMinsPerPatient || 5;
 
       if (!doc.isPartner) {
         return {
           mode: "usual",
           ongoing: "Walk-In",
-          yours: "Token at Counter",
-          waitBand: doc.usualWait,
+          yours: "Counter Token",
+          waitBand: delayMins > 0 ? `Usual + ${delayMins}m Delay` : doc.usualWait,
+          delayMins,
+          tokens: [],
           note: "This facility does not use live digital tokens. Showing usual wait time for this time slot."
         };
       }
@@ -173,7 +229,9 @@
           mode: "fallback",
           ongoing: doc.ongoingToken ? `#${doc.ongoingToken}` : "—",
           yours: doc.nextToken ? `#${doc.nextToken}` : "—",
-          waitBand: doc.usualWait,
+          waitBand: delayMins > 0 ? `Usual + ${delayMins}m Delay` : doc.usualWait,
+          delayMins,
+          tokens: [],
           note: "Live counter has been idle for over 20 minutes. Automatically showing Usual Wait Time as a failsafe."
         };
       }
@@ -181,24 +239,37 @@
       if (Array.isArray(savedTokens) && savedTokens.length > 0) {
         const inside = savedTokens.find(t => t.status === "inside");
         const waiting = savedTokens.filter(t => t.status === "waiting");
-        const lastToken = savedTokens[savedTokens.length - 1];
-        const estMins = Math.max(5, waiting.length * 6);
+        const maxNo = Math.max(...savedTokens.map(t => t.no));
+        const routineTotal = Math.max(routinePerPatient, waiting.length * routinePerPatient);
+        const updatedTotal = routineTotal + delayMins;
 
         return {
           mode: "live",
           ongoing: inside ? `#${inside.no}` : "Starting",
-          yours: `~#${lastToken.no + 1} (Next)`,
-          waitBand: `~${estMins}–${estMins + 10} mins`,
-          note: "Updated from the compounder's token register (no patient names or phone numbers stored)."
+          yours: `#${maxNo + 1} (If joining now)`,
+          waitBand: delayMins > 0
+            ? `~${updatedTotal} mins (${routineTotal}m routine + ${delayMins}m delay)`
+            : `~${routineTotal}–${routineTotal + 5} mins`,
+          delayMins,
+          tokens: savedTokens.filter(t => t.status !== "done"),
+          note: `Routine pace: ~${routinePerPatient} mins/patient. Absent tokens are marked and re-slotted based on priority or penalty rules.`
         };
       }
+
+      const defaultAhead = Math.max(1, (doc.nextToken || 14) - (doc.ongoingToken || 12));
+      const routineTotal = defaultAhead * routinePerPatient;
+      const updatedTotal = routineTotal + delayMins;
 
       return {
         mode: "live",
         ongoing: `#${doc.ongoingToken}`,
         yours: `#${doc.nextToken}`,
-        waitBand: doc.waitText,
-        note: "Live token estimate based on current queue position."
+        waitBand: delayMins > 0
+          ? `~${updatedTotal} mins (${routineTotal}m routine + ${delayMins}m delay)`
+          : doc.waitText,
+        delayMins,
+        tokens: [],
+        note: `Routine pace: ~${routinePerPatient} mins/patient.`
       };
     }
 
@@ -211,14 +282,33 @@
         ? `<span class="badge badge-live">Live Queue</span>`
         : `<span class="badge">Usual Wait Fallback</span>`;
 
+      const delayBannerHtml = q.delayMins > 0
+        ? `<div class="delay-banner">⏰ Doctor Delay Update: Doctor is running ~${q.delayMins} minutes late today. Wait times below include this delay.</div>`
+        : "";
+
+      const activeQueueRows = q.tokens.length > 0
+        ? `<div class="mini-queue-list">
+             <h4 style="color:var(--navy); margin-bottom:8px;">Current Active Line</h4>
+             ${q.tokens.map(t => {
+               let tag = `<span class="badge">Waiting</span>`;
+               if (t.status === "inside") tag = `<span class="badge badge-live">🩺 Inside Room</span>`;
+               if (t.status === "absent") tag = `<span class="badge" style="background:#fed7d7; color:#9b2c2c;">⚠️ Marked Absent</span>`;
+               if (t.note) tag += ` <span style="font-size:0.8rem; color:var(--text-muted);">(${t.note})</span>`;
+               return `<div class="mini-token"><strong>Token #${t.no}</strong><div>${tag}</div></div>`;
+             }).join("")}
+           </div>`
+        : "";
+
       document.getElementById("queue-details").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <div>
             <h2 style="color:var(--navy); margin-bottom:2px;">${doc.clinic}</h2>
-            <p style="color:var(--text-muted); font-size:0.95rem;">${doc.name} • ${doc.specialty}</p>
+            <p style="color:var(--text-muted); font-size:0.95rem;">${doc.name} • ${doc.specialty} • ${doc.area}, ${doc.district}</p>
           </div>
           ${badgeHtml}
         </div>
+
+        ${delayBannerHtml}
 
         <div class="queue-metrics">
           <div class="metric-card">
@@ -227,15 +317,21 @@
           </div>
           <div class="metric-card">
             <div class="metric-val">${q.yours}</div>
-            <div class="metric-lbl">Expected Token</div>
+            <div class="metric-lbl">Next Available Token</div>
           </div>
           <div class="metric-card">
-            <div class="metric-val" style="font-size:1.15rem;">${q.waitBand}</div>
+            <div class="metric-val" style="font-size:1.1rem;">${q.waitBand}</div>
             <div class="metric-lbl">Estimated Wait</div>
           </div>
         </div>
 
+        ${activeQueueRows}
+
         <div class="fallback-note">${q.note}</div>
+
+        <div style="margin-bottom:14px;">
+          <a href="tel:${doc.phone}" class="btn btn-outline btn-sm">📞 Call Clinic Helpline (${doc.phone})</a>
+        </div>
 
         <h4 style="color:var(--navy); margin-bottom:6px;">Before You Arrive</h4>
         <ul class="slip-list">
@@ -246,10 +342,7 @@
       `;
     }
 
-    window.onload = function () {
-      populatePicker();
-      renderQueuePage();
-    };
+    window.onload = initPage;
   </script>
 </body>
 </html>
