@@ -23,20 +23,6 @@
       color: var(--text-muted);
       font-weight: 600;
     }
-    .poster-preview-wrap {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-    }
-    canvas {
-      max-width: 100%;
-      height: auto;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin: 10px 0 14px 0;
-      background: #ffffff;
-    }
     .staff-corner {
       position: fixed;
       right: 14px;
@@ -51,15 +37,11 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       cursor: pointer;
     }
-    .staff-corner:hover {
-      border-color: var(--navy);
-      color: var(--navy);
-    }
+    .staff-corner:hover { border-color: var(--navy); color: var(--navy); }
   </style>
 </head>
 <body>
 
-  <!-- 1. TOP UTILITY BAR -->
   <div class="utility-bar">
     <div class="container utility-inner">
       <a href="tel:108" class="emergency-link">🚑 Emergency Ambulance: 108</a>
@@ -72,18 +54,26 @@
     </div>
   </div>
 
-  <!-- 2. BRAND HEADER -->
+  <div class="district-bar">
+    <div class="container district-inner">
+      <div class="district-select-wrap">
+        <label for="district-select">📍 District:</label>
+        <select id="district-select" onchange="onDistrictChange()"></select>
+      </div>
+      <span style="font-size:0.85rem; color:var(--text-muted);">District Health Outreach</span>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="container brand-wrap">
       <div class="brand-icon">S+</div>
       <div>
         <div class="brand-title">SwasthyaSetu</div>
-        <div class="brand-sub">Rural Outreach Health Camp Noticeboard & Posters</div>
+        <div class="brand-sub">Rural Outreach Health Camp Noticeboard</div>
       </div>
     </div>
   </header>
 
-  <!-- 3. NAVY NAVIGATION BAR -->
   <nav class="main-nav">
     <div class="container">
       <ul class="nav-links">
@@ -95,63 +85,26 @@
     </div>
   </nav>
 
-  <!-- 4. HERO SECTION -->
   <section class="hero">
     <div class="container">
       <h1>Upcoming Free Health Camps</h1>
-      <p>Check free government, PHC, and partner medical camps near your village—and download a ready-to-share poster for local WhatsApp groups or Panchayat boards.</p>
+      <p>Check free government, PHC, and partner medical camps near your locality—including services provided and documents to carry.</p>
     </div>
   </section>
 
-  <!-- 5. PAGE 4 CORE FEATURE: CAMP NOTICEBOARD + POSTER GENERATOR -->
   <main class="container section">
     <div class="card">
       <div class="form-grid" style="margin-bottom: 0;">
         <div>
-          <label for="camp-village">Your Village / Area</label>
-          <select id="camp-village" onchange="renderCamps()">
-            <option value="Block Chowk">Block Chowk</option>
-            <option value="Rampur">Rampur</option>
-            <option value="Keshavpur">Keshavpur</option>
-            <option value="Station Para">Station Para</option>
-          </select>
+          <label for="camp-village">Your Locality / Area</label>
+          <select id="camp-village" onchange="renderCamps()"></select>
         </div>
-        <!--
-        <div>
-          <label for="poster-lang">Poster Language</label>
-          <select id="poster-lang" onchange="updatePosterCanvas()">
-            <option value="en">English + Key Details</option>
-            <option value="hi">Hindi (हिन्दी)</option>
-            <option value="bn">Bengali (বাংলা)</option>
-          </select>
-        </div>
-    -->
       </div>
     </div>
 
     <div id="camp-list"></div>
-
-    <!--
-    <div class="card">
-      <h2 class="section-title" style="margin-bottom: 6px;">1-Click Shareable Camp Poster</h2>
-      <p style="color: var(--text-muted); font-size: 0.92rem;">Select a camp below to preview and download a clean poster image.</p>
-
-      <div style="margin-top: 12px;">
-        <label for="poster-camp-select">Choose Camp for Poster</label>
-        <select id="poster-camp-select" onchange="updatePosterCanvas()"></select>
-      </div>
-
-      <div class="poster-preview-wrap">
-        <canvas id="posterCanvas" width="720" height="440"></canvas>
-        <div>
-          <button class="btn btn-orange" onclick="downloadPoster()">⬇️ Download Poster (.PNG)</button>
-        </div>
-      </div>
-    </div>
   </main>
-   -->
 
-  <!-- Minimized Corner Staff Login Trigger -->
   <button class="staff-corner" onclick="openStaffLogin()">🔒 Staff Login</button>
 
   <footer class="site-footer">
@@ -177,15 +130,43 @@
       }
     }
 
+    function initDistricts() {
+      const distSel = document.getElementById("district-select");
+      const savedDist = localStorage.getItem("swasthya_district") || "Purba Bardhaman";
+      distSel.innerHTML = Object.keys(DISTRICTS).map(d => `<option value="${d}">${d}</option>`).join("");
+      distSel.value = DISTRICTS[savedDist] ? savedDist : "Purba Bardhaman";
+      populateLocalities();
+    }
+
+    function populateLocalities() {
+      const dist = document.getElementById("district-select").value;
+      localStorage.setItem("swasthya_district", dist);
+      const areas = DISTRICTS[dist] || [];
+      document.getElementById("camp-village").innerHTML = areas.map(a => `<option value="${a}">${a}</option>`).join("");
+    }
+
+    function onDistrictChange() {
+      populateLocalities();
+      renderCamps();
+    }
+
     function renderCamps() {
+      const dist = document.getElementById("district-select").value;
       const village = document.getElementById("camp-village").value;
-      const sorted = [...CAMPS].sort((a, b) => a.villageDistance[village] - b.villageDistance[village]);
+      const sorted = CAMPS
+        .filter(c => c.district === dist)
+        .sort((a, b) => (a.villageDistance[village] ?? 99) - (b.villageDistance[village] ?? 99));
+
+      if (sorted.length === 0) {
+        document.getElementById("camp-list").innerHTML = `<div class="card"><p>No upcoming free camps listed for ${dist} yet.</p></div>`;
+        return;
+      }
 
       document.getElementById("camp-list").innerHTML = sorted.map(camp => `
         <div class="camp-card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <span class="badge badge-live">FREE CAMP</span>
-            <span class="badge">${camp.villageDistance[village]} km from ${village}</span>
+            <span class="badge">${camp.villageDistance[village] ?? "—"} km from ${village}</span>
           </div>
           <h3 style="color:var(--navy); margin-top:8px; margin-bottom:4px;">${camp.title}</h3>
           <p style="font-size:0.9rem; color:var(--text-muted);">Organized by: <strong>${camp.organizer}</strong></p>
@@ -201,95 +182,10 @@
         </div>
       `).join("");
     }
-/* Poster functions temporarily commented out
-    function populatePosterSelect() {
-      const sel = document.getElementById("poster-camp-select");
-      sel.innerHTML = CAMPS.map(c => `<option value="${c.id}">${c.title} (${c.date})</option>`).join("");
-    }
 
-    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(" ");
-      let line = "";
-      let currY = y;
-
-      for (let i = 0; i < words.length; i++) {
-        const testLine = line + words[i] + " ";
-        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
-          ctx.fillText(line.trim(), x, currY);
-          line = words[i] + " ";
-          currY += lineHeight;
-        } else {
-          line = testLine;
-        }
-      }
-      ctx.fillText(line.trim(), x, currY);
-      return currY + lineHeight;
-    }
-
-    function updatePosterCanvas() {
-      const campId = document.getElementById("poster-camp-select").value;
-      const lang = document.getElementById("poster-lang").value;
-      const camp = CAMPS.find(c => c.id === campId) || CAMPS[0];
-
-      const canvas = document.getElementById("posterCanvas");
-      const ctx = canvas.getContext("2d");
-
-      // Background & Header Banner
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = "#223c77";
-      ctx.fillRect(0, 0, canvas.width, 84);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 28px Arial, sans-serif";
-      ctx.fillText("SWASTHYASETU • FREE HEALTH CAMP", 32, 52);
-
-      // Accent Strip
-      ctx.fillStyle = "#b85d19";
-      ctx.fillRect(0, 84, canvas.width, 8);
-
-      // Body Text
-      ctx.fillStyle = "#1a202c";
-      ctx.font = "bold 24px Arial, sans-serif";
-      let nextY = wrapCanvasText(ctx, camp.title, 32, 132, 656, 32);
-
-      ctx.fillStyle = "#2f855a";
-      ctx.font = "bold 20px Arial, sans-serif";
-      nextY = wrapCanvasText(ctx, `${camp.date}  |  ${camp.time}`, 32, nextY + 6, 656, 28);
-
-      ctx.fillStyle = "#1a202c";
-      ctx.font = "19px Arial, sans-serif";
-      nextY = wrapCanvasText(ctx, `Venue: ${camp.location}`, 32, nextY + 4, 656, 28);
-      nextY = wrapCanvasText(ctx, `Bring: ${camp.bringItems}`, 32, nextY + 4, 656, 26);
-
-      if (lang === "hi" || lang === "bn") {
-        const localLine = lang === "hi" ? camp.posterHindi : camp.posterBengali;
-        ctx.fillStyle = "#223c77";
-        ctx.font = "bold 18px Arial, sans-serif";
-        wrapCanvasText(ctx, localLine, 32, nextY + 8, 656, 26);
-      }
-
-      // Footer
-      ctx.fillStyle = "#eef3f8";
-      ctx.fillRect(0, canvas.height - 44, canvas.width, 44);
-      ctx.fillStyle = "#223c77";
-      ctx.font = "bold 15px Arial, sans-serif";
-      ctx.fillText("Emergency Ambulance: 108  •  SwasthyaSetu Community Notice", 32, canvas.height - 16);
-    }
-
-    function downloadPoster() {
-      const canvas = document.getElementById("posterCanvas");
-      const link = document.createElement("a");
-      link.download = "SwasthyaSetu_Health_Camp_Poster.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    }
-*/
     window.onload = function () {
+      initDistricts();
       renderCamps();
-
     };
   </script>
 </body>
